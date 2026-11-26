@@ -25,20 +25,23 @@
          ========================================================================== */
       :root {
         --bg-oled: #000000;
-        --surface-1: #0d1015;
-        --surface-2: #161b24;
-        --surface-border: rgba(255, 255, 255, 0.12);
+        --surface-1: #0c1118;
+        --surface-2: #151c27;
+        --surface-border: rgba(255, 255, 255, 0.14);
         --ink-primary: #f8fafc;
         --ink-muted: #94a3b8;
         --gold: #ffd700;
-        --gold-dim: rgba(255, 215, 0, 0.18);
+        --gold-warm: #f59e0b;
+        --gold-dim: rgba(255, 215, 0, 0.2);
         --emerald: #00e676;
+        --emerald-felt: #0b3b24;
         --emerald-dim: rgba(0, 230, 118, 0.18);
         --crimson: #ff1744;
         --crimson-dim: rgba(255, 23, 68, 0.18);
         --sky: #00b0ff;
         --dial-size: 100vmin;
         --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
       }
 
       *,
@@ -67,6 +70,17 @@
         touch-action: manipulation;
       }
 
+      @media (min-width: 560px) and (min-height: 560px) {
+        body {
+          background: radial-gradient(
+            circle at 50% 44%,
+            #0e281b 0%,
+            #060b10 48%,
+            #010204 100%
+          );
+        }
+      }
+
       button {
         font-family: inherit;
         color: inherit;
@@ -79,16 +93,16 @@
         align-items: center;
         justify-content: center;
         touch-action: manipulation;
-        transition: transform 140ms var(--ease-out), background-color 140ms ease,
-          border-color 140ms ease, opacity 140ms ease;
+        transition: transform 150ms var(--ease-out), background-color 160ms ease,
+          border-color 160ms ease, box-shadow 180ms ease, opacity 140ms ease;
       }
 
       button:active:not(:disabled) {
-        transform: scale(0.93);
+        transform: scale(0.92);
       }
 
       button:disabled {
-        opacity: 0.35;
+        opacity: 0.34;
         cursor: not-allowed;
       }
 
@@ -110,18 +124,61 @@
         height: var(--dial-size);
         border-radius: 50%;
         background: radial-gradient(
-          circle at 50% 45%,
-          #0a0d12 0%,
-          #030406 62%,
+          circle at 50% 42%,
+          #101722 0%,
+          #06090f 56%,
           #000000 100%
         );
         overflow: hidden;
         will-change: transform;
-        box-shadow: inset 0 0 0 1.5px rgba(255, 215, 0, 0.16),
-          0 0 40px rgba(0, 0, 0, 0.9);
+        box-shadow:
+          inset 0 0 0 1.5px rgba(255, 215, 0, 0.24),
+          inset 0 0 28px rgba(0, 0, 0, 0.85),
+          0 0 0 1px rgba(255, 215, 0, 0.12),
+          0 24px 64px rgba(0, 0, 0, 0.94);
       }
 
-      /* Subtle horological tick ring around the AMOLED perimeter */
+      @media (min-width: 560px) and (min-height: 560px) {
+        .watch-shell {
+          box-shadow:
+            inset 0 0 0 2px rgba(255, 215, 0, 0.28),
+            inset 0 0 36px rgba(0, 0, 0, 0.9),
+            0 0 0 4px #11161f,
+            0 0 0 5.5px rgba(255, 215, 0, 0.26),
+            0 30px 90px rgba(0, 0, 0, 0.96);
+        }
+      }
+
+      /* Subtle rotating ambient champagne rim light */
+      .bezel-aura {
+        position: absolute;
+        inset: -2px;
+        border-radius: 50%;
+        background: conic-gradient(
+          from 0deg,
+          transparent 0deg,
+          rgba(255, 215, 0, 0.18) 38deg,
+          transparent 95deg,
+          transparent 180deg,
+          rgba(0, 230, 118, 0.1) 220deg,
+          transparent 275deg,
+          transparent 360deg
+        );
+        -webkit-mask: radial-gradient(circle, transparent 68%, #000 70.5%);
+        mask: radial-gradient(circle, transparent 68%, #000 70.5%);
+        pointer-events: none;
+        z-index: 1;
+        animation: auraSweep 18s linear infinite;
+        opacity: 0.75;
+      }
+
+      @keyframes auraSweep {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Horological tick ring around the AMOLED perimeter */
       .bezel-ticks {
         position: absolute;
         inset: 0;
@@ -141,14 +198,21 @@
         flex-direction: column;
         align-items: center;
         justify-content: space-between;
-        padding: 6vmin 7vmin 6vmin;
+        padding: 5.8vmin 6.8vmin 5.8vmin;
+        transition: opacity 240ms ease, transform 320ms var(--ease-out);
+      }
+
+      .watch-shell.is-roulette-expanded .watch-safe {
+        opacity: 0.14;
+        transform: scale(0.95);
+        pointer-events: none;
       }
 
       /* ==========================================================================
          3. Minimal Top-Arc HUD
          ========================================================================== */
       .top-hud {
-        width: 49%;
+        width: 51%;
         min-height: 44px;
         display: flex;
         align-items: center;
@@ -164,14 +228,16 @@
         width: 44px;
         height: 44px;
         border-radius: 50%;
-        background: var(--surface-1);
-        border: 1px solid var(--surface-border);
+        background: linear-gradient(160deg, #18202c 0%, #0b0f16 100%);
+        border: 1px solid rgba(255, 255, 255, 0.14);
         color: var(--ink-primary);
         flex-shrink: 0;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
       }
 
       .hud-icon-btn:hover:not(:disabled) {
-        border-color: rgba(255, 215, 0, 0.45);
+        border-color: rgba(255, 215, 0, 0.55);
+        box-shadow: 0 0 14px rgba(255, 215, 0, 0.18);
       }
 
       .hud-icon-btn.is-hidden {
@@ -180,21 +246,37 @@
       }
 
       .wallet-display {
+        position: relative;
+        overflow: hidden;
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 5px;
-        padding: 5px 10px;
+        gap: 6px;
+        padding: 5px 11px;
         min-height: 36px;
         border-radius: 999px;
-        background: rgba(13, 16, 21, 0.92);
-        border: 1px solid rgba(255, 215, 0, 0.3);
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+        background: linear-gradient(180deg, rgba(24, 30, 42, 0.96) 0%, rgba(11, 15, 22, 0.96) 100%);
+        border: 1px solid rgba(255, 215, 0, 0.36);
+        box-shadow:
+          0 4px 14px rgba(0, 0, 0, 0.7),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms var(--ease-spring);
+      }
+
+      .wallet-display.is-bump {
+        border-color: var(--gold);
+        box-shadow: 0 0 18px rgba(255, 215, 0, 0.4);
+        transform: scale(1.07);
+      }
+
+      .wallet-coin-icon {
+        flex-shrink: 0;
+        filter: drop-shadow(0 0 4px rgba(255, 215, 0, 0.35));
       }
 
       .wallet-amount {
         font-size: clamp(14px, 3.6vmin, 22px);
-        font-weight: 700;
+        font-weight: 800;
         letter-spacing: 0.02em;
         color: var(--gold);
         line-height: 1;
@@ -202,19 +284,20 @@
 
       .wallet-delta {
         position: absolute;
-        top: 12.5vmin;
+        top: 12.2vmin;
         left: 50%;
         transform: translate3d(-50%, 0, 0);
-        font-size: clamp(12px, 3vmin, 18px);
-        font-weight: 700;
+        font-size: clamp(13px, 3.2vmin, 20px);
+        font-weight: 800;
         pointer-events: none;
         opacity: 0;
-        z-index: 30;
+        z-index: 85;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
       }
 
       .wallet-delta.show-win {
         color: var(--emerald);
-        animation: floatDelta 1350ms var(--ease-out) forwards;
+        animation: floatDelta 1400ms var(--ease-out) forwards;
       }
 
       .wallet-delta.show-loss {
@@ -225,19 +308,19 @@
       @keyframes floatDelta {
         0% {
           opacity: 0;
-          transform: translate3d(-50%, 10px, 0) scale(0.74);
+          transform: translate3d(-50%, 10px, 0) scale(0.72);
         }
-        16% {
+        18% {
           opacity: 1;
-          transform: translate3d(-50%, -2px, 0) scale(1.14);
+          transform: translate3d(-50%, -2px, 0) scale(1.16);
         }
-        34% {
+        38% {
           opacity: 1;
-          transform: translate3d(-50%, -4px, 0) scale(1);
+          transform: translate3d(-50%, -5px, 0) scale(1);
         }
         100% {
           opacity: 0;
-          transform: translate3d(-50%, -22px, 0) scale(0.94);
+          transform: translate3d(-50%, -24px, 0) scale(0.92);
         }
       }
 
@@ -262,7 +345,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: space-between;
-        animation: viewEnter 380ms cubic-bezier(0.22, 1.18, 0.36, 1);
+        animation: viewEnter 380ms var(--ease-spring);
       }
 
       .view.is-active {
@@ -272,11 +355,11 @@
       @keyframes viewEnter {
         0% {
           opacity: 0;
-          transform: translate3d(0, 12px, 0) scale(0.95);
+          transform: translate3d(0, 14px, 0) scale(0.94);
         }
-        62% {
+        60% {
           opacity: 1;
-          transform: translate3d(0, -2px, 0) scale(1.015);
+          transform: translate3d(0, -2px, 0) scale(1.012);
         }
         100% {
           opacity: 1;
@@ -285,37 +368,69 @@
       }
 
       /* ==========================================================================
-         5. Home Hub Screen
+         5. Home Hub Screen (Luxury Horological Lobby)
          ========================================================================== */
       .hub-header {
         text-align: center;
-        margin-top: 1.4vmin;
+        margin-top: 1vmin;
       }
 
       .hub-brand {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        font-size: clamp(16px, 4.2vmin, 26px);
+        gap: 7px;
+        font-size: clamp(16px, 4.3vmin, 27px);
         font-weight: 800;
         letter-spacing: 0.04em;
         color: var(--ink-primary);
       }
 
+      .hub-crown-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .hub-crown-wrap::before {
+        content: "";
+        position: absolute;
+        inset: -5px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 215, 0, 0.35), transparent 70%);
+        animation: crownPulse 2.8s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      @keyframes crownPulse {
+        0%,
+        100% {
+          transform: scale(0.9);
+          opacity: 0.45;
+        }
+        50% {
+          transform: scale(1.18);
+          opacity: 0.9;
+        }
+      }
+
       .hub-brand-accent {
-        color: var(--gold);
+        background: linear-gradient(135deg, #fff176 0%, #ffd700 45%, #f59e0b 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
       }
 
       .hub-sub {
         margin-top: 2px;
-        font-size: clamp(10px, 2.3vmin, 13px);
+        font-size: clamp(9px, 2.15vmin, 13px);
         color: var(--ink-muted);
-        letter-spacing: 0.06em;
+        letter-spacing: 0.1em;
         text-transform: uppercase;
       }
 
       .hub-grid {
-        width: 92%;
+        width: 94%;
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 2.2vmin;
@@ -324,62 +439,161 @@
       }
 
       .game-tile {
-        min-height: clamp(118px, 28vmin, 195px);
+        min-height: clamp(122px, 29vmin, 206px);
         min-width: 44px;
         border-radius: 22px;
-        background: linear-gradient(165deg, #151a24 0%, #0b0e14 100%);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        padding: 2.4vmin 1.4vmin;
+        background: linear-gradient(168deg, rgba(24, 31, 44, 0.96) 0%, rgba(9, 12, 18, 0.98) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 2.2vmin 1.2vmin;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 1.6vmin;
+        gap: 1.4vmin;
         position: relative;
         overflow: hidden;
+        box-shadow:
+          0 10px 24px rgba(0, 0, 0, 0.55),
+          inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      }
+
+      /* Staggered card entrance when hub becomes active */
+      #viewHub.is-active .game-tile {
+        animation: tileEntrance 480ms var(--ease-spring) backwards;
+      }
+      #viewHub.is-active .game-tile:nth-child(1) {
+        animation-delay: 40ms;
+      }
+      #viewHub.is-active .game-tile:nth-child(2) {
+        animation-delay: 110ms;
+      }
+      #viewHub.is-active .game-tile:nth-child(3) {
+        animation-delay: 180ms;
+      }
+
+      @keyframes tileEntrance {
+        0% {
+          opacity: 0;
+          transform: translate3d(0, 18px, 0) scale(0.88);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+      }
+
+      /* Diagonal luxury glass sheen */
+      .game-tile::after {
+        content: "";
+        position: absolute;
+        top: -40%;
+        left: -120%;
+        width: 75%;
+        height: 180%;
+        background: linear-gradient(
+          105deg,
+          transparent 20%,
+          rgba(255, 255, 255, 0.08) 50%,
+          transparent 80%
+        );
+        transform: skewX(-18deg);
+        animation: tileSheen 6.5s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      .game-tile:nth-child(2)::after {
+        animation-delay: 1.4s;
+      }
+      .game-tile:nth-child(3)::after {
+        animation-delay: 2.8s;
+      }
+
+      @keyframes tileSheen {
+        0%,
+        72% {
+          left: -120%;
+        }
+        100% {
+          left: 165%;
+        }
+      }
+
+      .tile-slots {
+        background: radial-gradient(circle at 50% 24%, rgba(255, 23, 68, 0.16), transparent 64%),
+          linear-gradient(168deg, #171c28 0%, #090c12 100%);
+      }
+      .tile-blackjack {
+        background: radial-gradient(circle at 50% 24%, rgba(0, 230, 118, 0.16), transparent 64%),
+          linear-gradient(168deg, #131f1b 0%, #080d0b 100%);
+      }
+      .tile-roulette {
+        background: radial-gradient(circle at 50% 24%, rgba(255, 215, 0, 0.16), transparent 64%),
+          linear-gradient(168deg, #1a1b24 0%, #090b10 100%);
       }
 
       .game-tile:hover {
-        border-color: rgba(255, 215, 0, 0.5);
-        transform: translate3d(0, -2px, 0);
+        border-color: rgba(255, 215, 0, 0.58);
+        transform: translate3d(0, -3px, 0);
+        box-shadow:
+          0 14px 28px rgba(0, 0, 0, 0.65),
+          0 0 18px rgba(255, 215, 0, 0.12);
       }
 
       .game-tile-icon {
-        width: clamp(44px, 11vmin, 68px);
-        height: clamp(44px, 11vmin, 68px);
+        width: clamp(44px, 11.2vmin, 70px);
+        height: clamp(44px, 11.2vmin, 70px);
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(0, 0, 0, 0.55);
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(0, 0, 0, 0.58);
+        border: 1.5px solid rgba(255, 255, 255, 0.16);
+        box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.7);
+        transition: transform 240ms var(--ease-spring);
+      }
+
+      .game-tile:hover .game-tile-icon {
+        transform: scale(1.08);
       }
 
       .tile-slots .game-tile-icon {
-        border-color: rgba(255, 23, 68, 0.5);
+        border-color: rgba(255, 23, 68, 0.6);
         color: var(--crimson);
+        box-shadow: 0 0 14px rgba(255, 23, 68, 0.18), inset 0 2px 8px rgba(0, 0, 0, 0.7);
       }
 
       .tile-blackjack .game-tile-icon {
-        border-color: rgba(0, 230, 118, 0.5);
+        border-color: rgba(0, 230, 118, 0.6);
         color: var(--emerald);
+        box-shadow: 0 0 14px rgba(0, 230, 118, 0.18), inset 0 2px 8px rgba(0, 0, 0, 0.7);
       }
 
       .tile-roulette .game-tile-icon {
-        border-color: rgba(255, 215, 0, 0.55);
+        border-color: rgba(255, 215, 0, 0.65);
         color: var(--gold);
+        box-shadow: 0 0 14px rgba(255, 215, 0, 0.2), inset 0 2px 8px rgba(0, 0, 0, 0.7);
+      }
+
+      .tile-roulette .game-tile-icon svg {
+        animation: gentleSpin 16s linear infinite;
+      }
+
+      @keyframes gentleSpin {
+        to {
+          transform: rotate(360deg);
+        }
       }
 
       .game-tile-title {
         font-size: clamp(12px, 3vmin, 18px);
-        font-weight: 700;
+        font-weight: 800;
         color: var(--ink-primary);
         line-height: 1.1;
         text-align: center;
       }
 
       .game-tile-meta {
-        font-size: clamp(9px, 2.1vmin, 12px);
+        font-size: clamp(9px, 2.05vmin, 12px);
         color: var(--ink-muted);
         text-align: center;
         line-height: 1.15;
@@ -396,7 +610,7 @@
       }
 
       .hub-hint {
-        font-size: clamp(10px, 2.3vmin, 13px);
+        font-size: clamp(10px, 2.25vmin, 13px);
         color: var(--ink-muted);
         text-align: center;
       }
@@ -408,11 +622,22 @@
         padding: 0 18px;
         border-radius: 999px;
         background: linear-gradient(135deg, #00e676 0%, #00c853 100%);
-        color: #000000;
+        color: #001809;
         font-size: clamp(12px, 2.9vmin, 16px);
         font-weight: 800;
         letter-spacing: 0.02em;
-        box-shadow: 0 0 18px rgba(0, 230, 118, 0.35);
+        box-shadow: 0 0 20px rgba(0, 230, 118, 0.42);
+        animation: ctaPulse 2s ease-in-out infinite;
+      }
+
+      @keyframes ctaPulse {
+        0%,
+        100% {
+          box-shadow: 0 0 16px rgba(0, 230, 118, 0.35);
+        }
+        50% {
+          box-shadow: 0 0 26px rgba(0, 230, 118, 0.65);
+        }
       }
 
       .is-hidden-el {
@@ -426,7 +651,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 2.4vmin;
+        gap: 2.3vmin;
       }
 
       .chip-btn {
@@ -438,40 +663,48 @@
         font-size: clamp(11px, 2.7vmin, 15px);
         font-weight: 800;
         position: relative;
-        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
-        border: 2.5px dashed rgba(255, 255, 255, 0.65);
+        box-shadow:
+          0 4px 10px rgba(0, 0, 0, 0.8),
+          inset 0 1px 2px rgba(255, 255, 255, 0.45);
+        border: 2.5px dashed rgba(255, 255, 255, 0.72);
+      }
+
+      .chip-btn:hover:not(:disabled) {
+        transform: translate3d(0, -2px, 0);
       }
 
       .chip-btn.is-selected {
-        transform: translate3d(0, -2px, 0) scale(1.05);
-        box-shadow: 0 0 0 2px #000000, 0 0 0 3.5px var(--gold),
-          0 5px 12px rgba(255, 215, 0, 0.35);
+        transform: translate3d(0, -3px, 0) scale(1.07);
+        box-shadow:
+          0 0 0 2px #000000,
+          0 0 0 3.5px var(--gold),
+          0 8px 16px rgba(255, 215, 0, 0.38);
       }
 
       .chip-10 {
-        background: radial-gradient(circle at 35% 30%, #40c4ff, #0077c2);
+        background: radial-gradient(circle at 35% 28%, #4fc3f7, #0277bd);
         color: #ffffff;
       }
 
       .chip-25 {
-        background: radial-gradient(circle at 35% 30%, #00e676, #009648);
+        background: radial-gradient(circle at 35% 28%, #00e676, #008e46);
         color: #001a0b;
       }
 
       .chip-100 {
-        background: radial-gradient(circle at 35% 30%, #ffe54c, #d4a100);
+        background: radial-gradient(circle at 35% 28%, #ffe54c, #d4a100);
         color: #1a1200;
       }
 
       .chip-500 {
-        background: radial-gradient(circle at 35% 30%, #ff5252, #b71c1c);
+        background: radial-gradient(circle at 35% 28%, #ff5252, #b71c1c);
         color: #ffffff;
       }
 
       /* Flying chip animation layer */
       .flying-chip {
         position: fixed;
-        z-index: 60;
+        z-index: 95;
         pointer-events: none;
         width: 40px;
         height: 40px;
@@ -481,7 +714,8 @@
         justify-content: center;
         font-size: 11px;
         font-weight: 800;
-        border: 2px dashed rgba(255, 255, 255, 0.8);
+        border: 2px dashed rgba(255, 255, 255, 0.85);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7);
         will-change: transform, opacity;
       }
 
@@ -501,11 +735,13 @@
       }
 
       .pot-bounce {
-        animation: potBounce 380ms cubic-bezier(0.22, 1.28, 0.36, 1);
+        animation: potBounce 380ms var(--ease-spring);
       }
 
       /* Primary & secondary bottom arc buttons */
       .action-btn {
+        position: relative;
+        overflow: hidden;
         min-height: 44px;
         min-width: 44px;
         padding: 0 16px;
@@ -517,14 +753,53 @@
       }
 
       .btn-gold {
-        background: linear-gradient(135deg, #ffd700 0%, #f5a623 100%);
-        color: #0a0a0a;
-        box-shadow: 0 4px 14px rgba(255, 215, 0, 0.25);
+        background: linear-gradient(135deg, #ffe047 0%, #f5a623 100%);
+        color: #090909;
+        box-shadow:
+          0 4px 16px rgba(255, 215, 0, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      }
+
+      .btn-gold:hover:not(:disabled) {
+        box-shadow: 0 6px 22px rgba(255, 215, 0, 0.42);
+      }
+
+      .btn-gold::after {
+        content: "";
+        position: absolute;
+        top: -20%;
+        left: -90%;
+        width: 45%;
+        height: 140%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.42),
+          transparent
+        );
+        transform: skewX(-20deg);
+        animation: btnSheen 4.4s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      .btn-gold:disabled::after {
+        display: none;
+      }
+
+      @keyframes btnSheen {
+        0%,
+        75% {
+          left: -90%;
+        }
+        100% {
+          left: 150%;
+        }
       }
 
       .btn-emerald {
         background: linear-gradient(135deg, #00e676 0%, #00b248 100%);
         color: #001809;
+        box-shadow: 0 4px 14px rgba(0, 230, 118, 0.24);
       }
 
       .btn-crimson {
@@ -537,52 +812,177 @@
         color: #00101d;
       }
 
+      .btn-amber {
+        background: linear-gradient(135deg, #ffab00 0%, #ff6d00 100%);
+        color: #0a0a0a;
+      }
+
       .btn-ghost {
-        background: var(--surface-2);
-        border: 1px solid var(--surface-border);
+        background: linear-gradient(180deg, #1b2230 0%, #111620 100%);
+        border: 1px solid rgba(255, 255, 255, 0.14);
         color: var(--ink-primary);
       }
 
       /* ==========================================================================
-         7. Game 1: Neon 3-Reel Slots
+         7. Game 1: Neon 3-Reel Slots (Illuminated Cabinet + Marquee + Lever)
          ========================================================================== */
       .slots-paytable {
         font-size: clamp(10px, 2.2vmin, 13px);
-        color: var(--ink-muted);
+        color: #cbd5e1;
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
         white-space: nowrap;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(15, 20, 28, 0.82);
+        border: 1px solid rgba(255, 215, 0, 0.24);
+      }
+
+      .slots-cabinet-wrap {
+        position: relative;
+        width: 88%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
 
       .slots-machine {
         position: relative;
-        width: 86%;
-        height: clamp(138px, 34vmin, 230px);
-        border-radius: 20px;
-        background: #07090d;
-        border: 1.5px solid rgba(255, 215, 0, 0.35);
-        box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.95),
-          0 0 20px rgba(255, 215, 0, 0.08);
-        padding: 10px;
+        width: 100%;
+        height: clamp(144px, 35vmin, 238px);
+        border-radius: 22px;
+        background: linear-gradient(180deg, #171c26 0%, #07090e 50%, #121721 100%);
+        border: 2px solid rgba(255, 215, 0, 0.45);
+        box-shadow:
+          inset 0 0 28px rgba(0, 0, 0, 0.96),
+          0 10px 28px rgba(0, 0, 0, 0.75),
+          0 0 22px rgba(255, 215, 0, 0.1);
+        padding: 15px 10px;
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 8px;
         overflow: hidden;
-        transition: transform 240ms cubic-bezier(0.22, 1.2, 0.36, 1), border-color 220ms ease;
+        transition: transform 240ms var(--ease-spring), border-color 220ms ease,
+          box-shadow 220ms ease;
         will-change: transform;
       }
 
       .slots-machine.is-primed {
-        transform: scale(0.965, 1.02) translate3d(0, 2px, 0);
-        border-color: rgba(255, 215, 0, 0.7);
+        transform: scale(0.965, 1.02) translate3d(0, 3px, 0);
+        border-color: rgba(255, 215, 0, 0.8);
       }
 
       .slots-machine.is-suspense {
         border-color: var(--gold);
-        box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.95),
-          0 0 26px rgba(255, 215, 0, 0.25);
+        box-shadow:
+          inset 0 0 24px rgba(0, 0, 0, 0.95),
+          0 0 30px rgba(255, 215, 0, 0.34);
+      }
+
+      .slots-machine.is-jackpot {
+        border-color: var(--emerald);
+        box-shadow:
+          inset 0 0 24px rgba(0, 0, 0, 0.95),
+          0 0 32px rgba(0, 230, 118, 0.38);
+      }
+
+      /* Animated Marquee LED Bulbs along top & bottom rails */
+      .slots-marquee {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        height: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+        z-index: 5;
+      }
+
+      .slots-marquee-top {
+        top: 4px;
+      }
+
+      .slots-marquee-bot {
+        bottom: 4px;
+      }
+
+      .marquee-pip {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--gold);
+        opacity: 0.25;
+        animation: marqueeChase 1.4s ease-in-out infinite;
+      }
+
+      .marquee-pip:nth-child(even) {
+        animation-delay: 0.7s;
+        background: #ff5252;
+      }
+
+      .slots-machine.is-spinning .marquee-pip {
+        animation-duration: 0.42s;
+      }
+
+      .slots-machine.is-jackpot .marquee-pip {
+        background: var(--emerald);
+        animation-duration: 0.26s;
+      }
+
+      @keyframes marqueeChase {
+        0%,
+        100% {
+          opacity: 0.2;
+          transform: scale(0.8);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.25);
+        }
+      }
+
+      /* Tactile Mechanical Pull-Lever on the right side of the cabinet */
+      .slots-lever {
+        position: absolute;
+        right: -9px;
+        top: 22%;
+        width: 10px;
+        height: 54%;
+        pointer-events: none;
+        z-index: 6;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .slots-lever-arm {
+        width: 4px;
+        height: 100%;
+        border-radius: 4px;
+        background: linear-gradient(90deg, #94a3b8, #f8fafc, #64748b);
+        transform-origin: bottom center;
+        transition: transform 240ms var(--ease-spring);
+        position: relative;
+      }
+
+      .slots-lever-knob {
+        position: absolute;
+        top: -8px;
+        left: 50%;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        transform: translateX(-50%);
+        background: radial-gradient(circle at 35% 30%, #ff8a80, #d5002b);
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+      }
+
+      .slots-machine.is-primed ~ .slots-lever .slots-lever-arm {
+        transform: scaleY(0.28) rotateZ(12deg);
       }
 
       /* Center payline beam */
@@ -593,7 +993,13 @@
         top: 50%;
         height: 2px;
         transform: translateY(-50%);
-        background: rgba(255, 215, 0, 0.22);
+        background: linear-gradient(
+          90deg,
+          rgba(255, 215, 0, 0.55) 0%,
+          rgba(255, 215, 0, 0.14) 22%,
+          rgba(255, 215, 0, 0.14) 78%,
+          rgba(255, 215, 0, 0.55) 100%
+        );
         pointer-events: none;
         z-index: 4;
         transition: background 240ms ease, box-shadow 240ms ease, height 240ms ease;
@@ -601,8 +1007,8 @@
 
       .slots-winline.is-win {
         height: 4px;
-        background: var(--gold);
-        box-shadow: 0 0 14px var(--gold), 0 0 28px rgba(0, 230, 118, 0.7);
+        background: linear-gradient(90deg, var(--gold), #fff9c4, var(--emerald), var(--gold));
+        box-shadow: 0 0 16px var(--gold), 0 0 28px rgba(0, 230, 118, 0.75);
       }
 
       .reel-window {
@@ -612,11 +1018,12 @@
         border-radius: 12px;
         background: linear-gradient(
           180deg,
-          #05070a 0%,
-          #121722 50%,
-          #05070a 100%
+          #04060a 0%,
+          #131926 50%,
+          #04060a 100%
         );
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 215, 0, 0.16);
+        box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.85);
         overflow: hidden;
         will-change: transform;
       }
@@ -628,10 +1035,11 @@
         pointer-events: none;
         background: linear-gradient(
           180deg,
-          rgba(0, 0, 0, 0.78) 0%,
-          rgba(0, 0, 0, 0) 24%,
-          rgba(0, 0, 0, 0) 76%,
-          rgba(0, 0, 0, 0.78) 100%
+          rgba(0, 0, 0, 0.82) 0%,
+          rgba(0, 0, 0, 0.05) 26%,
+          rgba(255, 255, 255, 0.03) 50%,
+          rgba(0, 0, 0, 0.05) 74%,
+          rgba(0, 0, 0, 0.82) 100%
         );
         z-index: 3;
       }
@@ -652,7 +1060,8 @@
       }
 
       .reel-cell.is-win-sym .sym-badge {
-        animation: symWinPop 540ms cubic-bezier(0.22, 1.35, 0.36, 1) 2;
+        animation: symWinPop 540ms var(--ease-spring) 2;
+        filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.75));
       }
 
       @keyframes symWinPop {
@@ -661,10 +1070,10 @@
           transform: scale(1);
         }
         40% {
-          transform: scale(1.22);
+          transform: scale(1.24);
         }
         70% {
-          transform: scale(0.94);
+          transform: scale(0.95);
         }
       }
 
@@ -680,7 +1089,7 @@
       .sym-7 {
         font-size: clamp(32px, 8vmin, 56px);
         color: var(--crimson);
-        text-shadow: 0 0 12px rgba(255, 23, 68, 0.65);
+        text-shadow: 0 0 14px rgba(255, 23, 68, 0.7);
       }
 
       .sym-bar {
@@ -690,7 +1099,8 @@
         border: 2px solid var(--ink-primary);
         border-radius: 6px;
         color: var(--ink-primary);
-        background: rgba(255, 255, 255, 0.06);
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.14);
       }
 
       .slots-status {
@@ -706,7 +1116,8 @@
 
       .slots-status.is-win {
         color: var(--emerald);
-        text-shadow: 0 0 10px rgba(0, 230, 118, 0.45);
+        text-shadow: 0 0 12px rgba(0, 230, 118, 0.5);
+        animation: outcomePop 460ms var(--ease-spring);
       }
 
       .slots-controls {
@@ -722,8 +1133,8 @@
         min-height: 46px;
         padding: 0 14px;
         border-radius: 999px;
-        background: var(--surface-2);
-        border: 1px solid rgba(255, 215, 0, 0.35);
+        background: linear-gradient(180deg, #1b2230 0%, #10151f 100%);
+        border: 1px solid rgba(255, 215, 0, 0.42);
         color: var(--gold);
         font-size: clamp(12px, 2.9vmin, 16px);
         font-weight: 700;
@@ -743,13 +1154,13 @@
         font-size: clamp(14px, 3.4vmin, 19px);
       }
 
-      /* Particle layer for slot wins */
+      /* Particle layer for coin & sparkle bursts */
       .particle-layer {
         position: absolute;
         inset: 0;
         pointer-events: none;
         overflow: hidden;
-        z-index: 25;
+        z-index: 80;
       }
 
       .coin-particle {
@@ -757,45 +1168,121 @@
         width: 14px;
         height: 14px;
         border-radius: 50%;
-        background: radial-gradient(circle at 35% 30%, #fff176, #ffb300);
+        background: radial-gradient(circle at 35% 30%, #fff59d, #ffb300);
         border: 1px solid #ffe082;
         will-change: transform, opacity;
       }
 
+      .sparkle-particle {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        background: radial-gradient(circle, #ffffff 0%, #00e676 100%);
+        will-change: transform, opacity;
+      }
+
       /* ==========================================================================
-         8. Game 2: Quick Blackjack (1v1 + Split)
+         8. Game 2: Quick Blackjack (Emerald Felt Arena + 1v1 + Split)
          ========================================================================== */
-      .bj-zone {
-        width: 92%;
+      .view-blackjack {
+        position: relative;
+      }
+
+      .bj-felt-arena {
+        position: relative;
+        width: 90%;
+        flex: 1;
+        min-height: 0;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 4px;
+        justify-content: space-evenly;
+        padding: 6px 10px;
+        margin-bottom: 4px;
+        border-radius: 50% / 26%;
+        background: radial-gradient(
+          ellipse at 50% 48%,
+          rgba(16, 86, 54, 0.58) 0%,
+          rgba(8, 42, 26, 0.36) 66%,
+          rgba(4, 12, 9, 0.08) 100%
+        );
+        border: 1px solid rgba(0, 230, 118, 0.22);
+        box-shadow:
+          inset 0 0 30px rgba(0, 0, 0, 0.58),
+          0 8px 22px rgba(0, 0, 0, 0.42);
+      }
+
+      .bj-felt-arena::before {
+        content: "";
+        position: absolute;
+        inset: 7px 10px;
+        border-radius: 50% / 25%;
+        border: 1px dashed rgba(255, 215, 0, 0.18);
+        pointer-events: none;
+      }
+
+      .bj-zone {
+        width: 96%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        z-index: 1;
       }
 
       .bj-hand-header {
         display: flex;
         align-items: center;
         gap: 8px;
-        font-size: clamp(11px, 2.5vmin, 15px);
-        color: var(--ink-muted);
-        font-weight: 600;
+        font-size: clamp(10px, 2.4vmin, 14px);
+        color: rgba(226, 232, 240, 0.78);
+        font-weight: 700;
+        letter-spacing: 0.06em;
       }
 
       .bj-score {
         font-weight: 800;
         color: var(--ink-primary);
-        background: var(--surface-2);
-        border: 1px solid var(--surface-border);
+        background: rgba(8, 13, 18, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.16);
         border-radius: 6px;
         padding: 1px 7px;
+        transition: background-color 200ms ease, border-color 200ms ease, transform 200ms ease;
+      }
+
+      .bj-score.is-bust {
+        border-color: var(--crimson);
+        color: #ff8a80;
+        animation: bustShake 340ms ease;
+      }
+
+      .bj-score.is-21 {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+
+      @keyframes bustShake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-4px);
+        }
+        55% {
+          transform: translateX(4px);
+        }
+        80% {
+          transform: translateX(-2px);
+        }
       }
 
       .bj-cards-row {
         display: flex;
         align-items: center;
         justify-content: center;
-        min-height: clamp(58px, 14vmin, 92px);
+        min-height: clamp(56px, 13.6vmin, 90px);
       }
 
       .bj-split-grid {
@@ -811,33 +1298,46 @@
         align-items: center;
         gap: 3px;
         padding: 5px 6px;
-        border-radius: 12px;
-        background: rgba(13, 16, 21, 0.85);
-        border: 1.5px solid rgba(255, 255, 255, 0.12);
-        transition: border-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease,
-          transform 180ms ease;
+        border-radius: 14px;
+        background: rgba(7, 14, 11, 0.84);
+        border: 1.5px solid rgba(255, 255, 255, 0.14);
+        transition: border-color 200ms ease, box-shadow 200ms ease, opacity 200ms ease,
+          transform 240ms var(--ease-spring);
+        animation: splitGlideIn 340ms var(--ease-spring);
+      }
+
+      @keyframes splitGlideIn {
+        0% {
+          opacity: 0.4;
+          transform: scale(0.92);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
       }
 
       .bj-split-slot.is-active-hand {
         border-color: var(--gold);
-        box-shadow: 0 0 14px rgba(255, 215, 0, 0.24), inset 0 0 0 1px rgba(255, 215, 0, 0.35);
+        box-shadow: 0 0 16px rgba(255, 215, 0, 0.28), inset 0 0 0 1px rgba(255, 215, 0, 0.35);
+        transform: translateY(-2px);
       }
 
       .bj-split-slot.is-waiting-hand {
-        opacity: 0.68;
+        opacity: 0.66;
       }
 
       .bj-split-slot.is-win-hand {
         border-color: var(--emerald);
-        box-shadow: 0 0 12px rgba(0, 230, 118, 0.22);
+        box-shadow: 0 0 14px rgba(0, 230, 118, 0.28);
       }
 
       .bj-split-slot.is-loss-hand {
-        border-color: rgba(255, 23, 68, 0.6);
+        border-color: rgba(255, 23, 68, 0.65);
       }
 
       .bj-split-slot.is-push-hand {
-        border-color: rgba(255, 215, 0, 0.6);
+        border-color: rgba(255, 215, 0, 0.65);
       }
 
       .bj-split-meta {
@@ -868,6 +1368,17 @@
 
       .bj-split-slot.is-active-hand .bj-active-dot {
         display: inline-block;
+        animation: dotBlink 1s ease-in-out infinite;
+      }
+
+      @keyframes dotBlink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
       }
 
       .bj-split-bet {
@@ -876,12 +1387,12 @@
       }
 
       .bj-split-slot .bj-cards-row {
-        min-height: clamp(48px, 11vmin, 74px);
+        min-height: clamp(46px, 10.6vmin, 72px);
       }
 
       .bj-split-slot .card-wrap {
-        width: clamp(33px, 7.6vmin, 54px);
-        height: clamp(46px, 10.6vmin, 74px);
+        width: clamp(32px, 7.4vmin, 52px);
+        height: clamp(45px, 10.4vmin, 72px);
         margin-left: -10px;
       }
 
@@ -890,11 +1401,11 @@
       }
 
       .bj-split-slot .card-rank {
-        font-size: clamp(13px, 3.1vmin, 20px);
+        font-size: clamp(12px, 3vmin, 19px);
       }
 
       .bj-split-slot .card-suit {
-        font-size: clamp(13px, 3vmin, 19px);
+        font-size: clamp(12px, 2.9vmin, 18px);
       }
 
       .bj-split-result {
@@ -916,11 +1427,11 @@
       }
 
       .card-wrap {
-        width: clamp(42px, 10vmin, 66px);
-        height: clamp(58px, 13.8vmin, 90px);
+        width: clamp(42px, 9.8vmin, 66px);
+        height: clamp(57px, 13.5vmin, 88px);
         perspective: 680px;
         margin-left: -6px;
-        animation: cardDealIn 480ms cubic-bezier(0.22, 1.15, 0.36, 1) forwards;
+        animation: cardDealIn 460ms var(--ease-spring) forwards;
         will-change: transform, opacity;
       }
 
@@ -931,15 +1442,15 @@
       @keyframes cardDealIn {
         0% {
           opacity: 0;
-          transform: translate3d(0, -64px, 0) scale(0.72) rotateZ(-7deg);
+          transform: translate3d(18px, -62px, 0) scale(0.72) rotateZ(-8deg);
         }
-        22% {
+        24% {
           opacity: 1;
-          transform: translate3d(0, -52px, 0) scale(0.82) rotateZ(-4deg);
+          transform: translate3d(8px, -44px, 0) scale(0.84) rotateZ(-4deg);
         }
         72% {
           opacity: 1;
-          transform: translate3d(0, 5px, 0) scale(1.06, 0.95) rotateZ(1.5deg);
+          transform: translate3d(0, 4px, 0) scale(1.05, 0.96) rotateZ(1.5deg);
         }
         100% {
           opacity: 1;
@@ -952,7 +1463,7 @@
         width: 100%;
         height: 100%;
         transform-style: preserve-3d;
-        transition: transform 560ms cubic-bezier(0.22, 1.24, 0.36, 1);
+        transition: transform 560ms var(--ease-spring);
       }
 
       .card-inner.is-flipped {
@@ -966,18 +1477,18 @@
       .card-face {
         position: absolute;
         inset: 0;
-        border-radius: 8px;
+        border-radius: 9px;
         backface-visibility: hidden;
         -webkit-backface-visibility: hidden;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
       }
 
       .card-front {
-        background: #f8fafc;
+        background: linear-gradient(155deg, #ffffff 0%, #eef2f7 100%);
         border: 1.5px solid #cbd5e1;
         color: #0f172a;
         gap: 1px;
@@ -987,14 +1498,24 @@
         color: #e11d48;
       }
 
+      .card-corner {
+        position: absolute;
+        top: 3px;
+        left: 4px;
+        font-size: clamp(8px, 1.8vmin, 11px);
+        font-weight: 800;
+        line-height: 1;
+        opacity: 0.72;
+      }
+
       .card-rank {
-        font-size: clamp(16px, 4.1vmin, 26px);
+        font-size: clamp(16px, 4vmin, 25px);
         font-weight: 900;
         line-height: 1;
       }
 
       .card-suit {
-        font-size: clamp(16px, 4vmin, 25px);
+        font-size: clamp(15px, 3.8vmin, 24px);
         line-height: 1;
       }
 
@@ -1002,19 +1523,19 @@
         transform: rotateY(180deg);
         background: repeating-linear-gradient(
           45deg,
-          #131924,
-          #131924 4px,
-          #1c2536 4px,
-          #1c2536 8px
+          #101724,
+          #101724 4px,
+          #1b263b 4px,
+          #1b263b 8px
         );
-        border: 1.5px solid rgba(255, 215, 0, 0.5);
+        border: 1.5px solid rgba(255, 215, 0, 0.58);
       }
 
       .card-back::after {
         content: "";
-        width: 55%;
-        height: 62%;
-        border: 1.5px solid rgba(255, 215, 0, 0.45);
+        width: 56%;
+        height: 64%;
+        border: 1.5px solid rgba(255, 215, 0, 0.5);
         border-radius: 4px;
       }
 
@@ -1023,7 +1544,8 @@
         align-items: center;
         justify-content: center;
         gap: 10px;
-        min-height: 30px;
+        min-height: 28px;
+        z-index: 1;
       }
 
       .bj-pot-badge {
@@ -1032,22 +1554,22 @@
         gap: 5px;
         padding: 3px 10px;
         border-radius: 999px;
-        background: var(--surface-2);
-        border: 1px solid rgba(255, 215, 0, 0.35);
+        background: rgba(8, 12, 18, 0.88);
+        border: 1px solid rgba(255, 215, 0, 0.38);
         color: var(--gold);
-        font-size: clamp(11px, 2.6vmin, 15px);
+        font-size: clamp(11px, 2.5vmin, 15px);
         font-weight: 800;
       }
 
       .bj-outcome {
-        font-size: clamp(12px, 3vmin, 18px);
+        font-size: clamp(12px, 2.9vmin, 17px);
         font-weight: 800;
         letter-spacing: 0.03em;
         text-align: center;
       }
 
       .bj-outcome.is-pop {
-        animation: outcomePop 460ms cubic-bezier(0.22, 1.32, 0.36, 1);
+        animation: outcomePop 460ms var(--ease-spring);
       }
 
       @keyframes outcomePop {
@@ -1080,7 +1602,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
       }
 
       .bj-action-row {
@@ -1107,26 +1629,38 @@
         font-size: clamp(10px, 2.3vmin, 14px);
       }
 
-      .btn-amber {
-        background: linear-gradient(135deg, #ffab00 0%, #ff6d00 100%);
-        color: #0a0a0a;
-      }
-
       /* ==========================================================================
-         9. Game 3: Pocket Roulette & Expanded 0-36 Table Modal
+         9. Game 3: Pocket Roulette + Full-Screen Expanding Wheel Stage
          ========================================================================== */
       .roulette-top {
         position: relative;
+        width: clamp(112px, 24vmin, 194px);
+        height: clamp(112px, 24vmin, 194px);
         display: flex;
-        flex-direction: column;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .roulette-wheel-wrap {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow:
+          0 6px 20px rgba(0, 0, 0, 0.75),
+          0 0 18px rgba(255, 215, 0, 0.14);
+        will-change: transform;
       }
 
       .roulette-canvas {
-        width: clamp(112px, 24vmin, 194px);
-        height: clamp(112px, 24vmin, 194px);
+        width: 100%;
+        height: 100%;
         display: block;
+        border-radius: 50%;
       }
 
       .roulette-result-readout {
@@ -1134,29 +1668,33 @@
         top: 50%;
         left: 50%;
         transform: translate3d(-50%, -50%, 0);
-        width: clamp(42px, 9.8vmin, 68px);
-        height: clamp(42px, 9.8vmin, 68px);
+        width: 34%;
+        height: 34%;
+        min-width: 40px;
+        min-height: 40px;
         border-radius: 50%;
-        background: #07090d;
-        border: 1.5px solid rgba(255, 215, 0, 0.55);
+        background: radial-gradient(circle at 35% 30%, #151c28, #05070b 85%);
+        border: 1.5px solid rgba(255, 215, 0, 0.65);
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         pointer-events: none;
-        box-shadow: 0 0 14px rgba(0, 0, 0, 0.9);
+        box-shadow:
+          0 0 16px rgba(0, 0, 0, 0.92),
+          inset 0 1px 4px rgba(255, 255, 255, 0.12);
       }
 
       .roulette-result-readout.is-pop {
-        animation: readoutPop 460ms cubic-bezier(0.22, 1.32, 0.36, 1);
+        animation: readoutPop 500ms var(--ease-spring);
       }
 
       @keyframes readoutPop {
         0% {
-          transform: translate3d(-50%, -50%, 0) scale(0.8);
+          transform: translate3d(-50%, -50%, 0) scale(0.75);
         }
-        50% {
-          transform: translate3d(-50%, -50%, 0) scale(1.18);
+        52% {
+          transform: translate3d(-50%, -50%, 0) scale(1.22);
         }
         100% {
           transform: translate3d(-50%, -50%, 0) scale(1);
@@ -1176,24 +1714,126 @@
         color: var(--ink-muted);
       }
 
+      /* Full-screen expanding wheel overlay inside the watch/viewport dial */
+      .rl-fullscreen-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 65;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 50% 50%,
+          rgba(12, 34, 24, 0.94) 0%,
+          rgba(4, 7, 11, 0.98) 74%,
+          #000000 100%
+        );
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 280ms var(--ease-out);
+      }
+
+      .rl-fullscreen-layer.is-open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .rl-fullscreen-layer .roulette-wheel-wrap {
+        width: 81vmin;
+        height: 81vmin;
+        box-shadow:
+          0 0 54px rgba(0, 0, 0, 0.96),
+          0 0 38px rgba(255, 215, 0, 0.24);
+      }
+
+      .rl-fullscreen-layer .roulette-result-readout {
+        width: 24%;
+        height: 24%;
+        min-width: 72px;
+        min-height: 72px;
+        border-width: 2.5px;
+      }
+
+      .rl-fullscreen-layer .roulette-num {
+        font-size: clamp(24px, 6.2vmin, 48px);
+      }
+
+      .rl-fullscreen-layer .roulette-col {
+        font-size: clamp(9px, 2.2vmin, 15px);
+      }
+
+      .rl-fs-top-pill {
+        position: absolute;
+        top: 2.4vmin;
+        left: 50%;
+        transform: translate3d(-50%, 0, 0);
+        z-index: 6;
+        padding: 5px 14px;
+        border-radius: 999px;
+        background: rgba(8, 12, 18, 0.92);
+        border: 1px solid rgba(255, 215, 0, 0.48);
+        color: var(--gold);
+        font-size: clamp(10px, 2.3vmin, 15px);
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
+        pointer-events: none;
+      }
+
+      .rl-fs-bottom-banner {
+        position: absolute;
+        bottom: 2.4vmin;
+        left: 50%;
+        transform: translate3d(-50%, 0, 0);
+        z-index: 6;
+        padding: 6px 16px;
+        border-radius: 999px;
+        background: rgba(8, 12, 18, 0.95);
+        border: 1.5px solid rgba(255, 255, 255, 0.24);
+        color: var(--ink-primary);
+        font-size: clamp(10px, 2.4vmin, 16px);
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.9);
+        pointer-events: none;
+        transition: border-color 220ms ease, color 220ms ease, transform 240ms var(--ease-spring);
+      }
+
+      .rl-fs-bottom-banner.is-win {
+        border-color: var(--emerald);
+        color: var(--emerald);
+        box-shadow: 0 0 24px rgba(0, 230, 118, 0.4);
+      }
+
+      .rl-fs-bottom-banner.is-loss {
+        border-color: rgba(255, 215, 0, 0.45);
+        color: var(--ink-primary);
+      }
+
       .rl-expand-btn {
         position: relative;
         min-height: 44px;
         min-width: 176px;
         padding: 0 14px;
         border-radius: 999px;
-        background: linear-gradient(180deg, #1a212e 0%, #10141c 100%);
-        border: 1px solid rgba(255, 215, 0, 0.45);
+        background: linear-gradient(180deg, #1b2434 0%, #0f141e 100%);
+        border: 1px solid rgba(255, 215, 0, 0.48);
         color: var(--gold);
         font-size: clamp(10px, 2.35vmin, 13px);
         font-weight: 800;
         letter-spacing: 0.06em;
         gap: 6px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
       }
 
       .rl-expand-btn:hover:not(:disabled) {
         border-color: var(--gold);
-        background: #1d2534;
+        background: #202a3d;
+        box-shadow: 0 0 16px rgba(255, 215, 0, 0.2);
       }
 
       .rl-inside-pill {
@@ -1211,10 +1851,18 @@
       }
 
       .roulette-pad {
-        width: 90%;
+        width: 91%;
         display: flex;
         flex-direction: column;
         gap: 4px;
+        padding: 6px;
+        border-radius: 14px;
+        background: radial-gradient(
+          ellipse at 50% 50%,
+          rgba(12, 62, 39, 0.44) 0%,
+          rgba(8, 16, 13, 0.65) 100%
+        );
+        border: 1px solid rgba(0, 230, 118, 0.2);
       }
 
       .pad-row-1 {
@@ -1234,8 +1882,8 @@
         min-height: 44px;
         min-width: 44px;
         border-radius: 10px;
-        background: var(--surface-2);
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: linear-gradient(180deg, #1b2230 0%, #111620 100%);
+        border: 1px solid rgba(255, 255, 255, 0.16);
         font-size: clamp(11px, 2.5vmin, 14px);
         font-weight: 800;
         color: var(--ink-primary);
@@ -1243,24 +1891,24 @@
       }
 
       .bet-zone-btn.zone-zero {
-        background: rgba(0, 230, 118, 0.16);
-        border-color: rgba(0, 230, 118, 0.5);
+        background: linear-gradient(180deg, rgba(0, 230, 118, 0.28), rgba(0, 150, 72, 0.2));
+        border-color: rgba(0, 230, 118, 0.55);
         color: var(--emerald);
       }
 
       .bet-zone-btn.zone-red {
-        background: rgba(255, 23, 68, 0.22);
-        border-color: rgba(255, 23, 68, 0.55);
+        background: linear-gradient(180deg, rgba(229, 25, 55, 0.42), rgba(160, 12, 34, 0.34));
+        border-color: rgba(255, 64, 96, 0.6);
       }
 
       .bet-zone-btn.zone-black {
-        background: #10141c;
-        border-color: rgba(255, 255, 255, 0.28);
+        background: linear-gradient(180deg, #161c28, #0c1017);
+        border-color: rgba(255, 255, 255, 0.26);
       }
 
       .bet-zone-btn.has-bet {
         border-color: var(--gold);
-        box-shadow: inset 0 0 0 1px var(--gold);
+        box-shadow: inset 0 0 0 1px var(--gold), 0 0 10px rgba(255, 215, 0, 0.22);
       }
 
       .bet-zone-btn.is-winner {
@@ -1271,11 +1919,11 @@
         0%,
         100% {
           box-shadow: 0 0 0 1px var(--gold);
-          background: rgba(255, 215, 0, 0.18);
+          background: rgba(255, 215, 0, 0.2);
         }
         50% {
           box-shadow: 0 0 18px var(--emerald);
-          background: rgba(0, 230, 118, 0.45);
+          background: rgba(0, 230, 118, 0.48);
         }
       }
 
@@ -1294,8 +1942,18 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
         pointer-events: none;
+        animation: badgePop 260ms var(--ease-spring);
+      }
+
+      @keyframes badgePop {
+        0% {
+          transform: scale(0.4);
+        }
+        100% {
+          transform: scale(1);
+        }
       }
 
       .roulette-controls {
@@ -1323,18 +1981,38 @@
         align-items: center;
         justify-content: center;
         padding: 12px;
+        animation: modalFadeIn 220ms var(--ease-out);
+      }
+
+      @keyframes modalFadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
       }
 
       .rl-table-panel {
         width: min(100%, 740px);
         max-height: 100%;
-        background: radial-gradient(circle at 50% 0%, #101621 0%, #05070a 100%);
-        border: 1.5px solid rgba(255, 215, 0, 0.35);
+        background: radial-gradient(circle at 50% 0%, #102a1d 0%, #07100c 52%, #05070a 100%);
+        border: 1.5px solid rgba(255, 215, 0, 0.42);
         border-radius: 22px;
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.95);
+        box-shadow: 0 20px 56px rgba(0, 0, 0, 0.96);
+        animation: modalPopIn 280ms var(--ease-spring);
+      }
+
+      @keyframes modalPopIn {
+        from {
+          transform: scale(0.94);
+        }
+        to {
+          transform: scale(1);
+        }
       }
 
       .rl-table-header {
@@ -1344,7 +2022,7 @@
         gap: 8px;
         padding: 10px 14px;
         border-bottom: 1px solid var(--surface-border);
-        background: rgba(13, 16, 21, 0.95);
+        background: rgba(11, 15, 20, 0.92);
         flex-shrink: 0;
       }
 
@@ -1418,8 +2096,8 @@
       .rl-table-summary {
         font-size: 11px;
         color: var(--ink-muted);
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 10px;
         padding: 7px 10px;
         line-height: 1.35;
@@ -1433,7 +2111,7 @@
         gap: 8px;
         padding: 10px 14px;
         border-top: 1px solid var(--surface-border);
-        background: rgba(13, 16, 21, 0.96);
+        background: rgba(11, 15, 20, 0.95);
         flex-shrink: 0;
       }
 
@@ -1469,7 +2147,7 @@
           height: 100vmin;
           border-radius: 50%;
           padding: 7vmin 4vmin 5.5vmin;
-          background: #05070a;
+          background: radial-gradient(circle at 50% 35%, #0c2317 0%, #05070a 78%);
         }
         .rl-table-header {
           width: 58%;
@@ -1520,7 +2198,9 @@
     </style>
   </head>
   <body data-state="title">
-    <main class="watch-shell" aria-label="CrownDial Pocket Casino Smartwatch">
+    <main class="watch-shell" id="watchShell" aria-label="CrownDial Pocket Casino Smartwatch">
+      <div class="bezel-aura" aria-hidden="true"></div>
+
       <!-- Subtle Watch Dial Perimeter Ticks -->
       <svg
         class="bezel-ticks"
@@ -1534,6 +2214,17 @@
 
       <!-- Floating Wallet Delta -->
       <div class="wallet-delta tabular" id="walletDelta" aria-hidden="true"></div>
+
+      <!-- Full-Screen Expanding Roulette Overlay -->
+      <div
+        class="rl-fullscreen-layer"
+        id="rlFullscreenLayer"
+        aria-hidden="true"
+        data-testid="roulette-fullscreen-stage"
+      >
+        <div class="rl-fs-top-pill tabular" id="rlFsBetPill">BET 0</div>
+        <div class="rl-fs-bottom-banner tabular" id="rlFsBanner">SPINNING...</div>
+      </div>
 
       <div class="watch-safe">
         <!-- Minimal Top-Arc HUD -->
@@ -1560,8 +2251,9 @@
             </svg>
           </button>
 
-          <div class="wallet-display" aria-live="polite" aria-label="Virtual chip balance">
+          <div class="wallet-display" id="walletDisplay" aria-live="polite" aria-label="Virtual chip balance">
             <svg
+              class="wallet-coin-icon"
               width="16"
               height="16"
               viewBox="0 0 24 24"
@@ -1632,17 +2324,18 @@
           <section class="view is-active" id="viewHub" aria-label="Games Hub">
             <div class="hub-header">
               <div class="hub-brand">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="#FFD700"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M3 18h18v2H3v-2zm0-2l2-9 4.5 4L12 5l2.5 6L19 7l2 9H3z"
-                  />
-                </svg>
+                <span class="hub-crown-wrap" aria-hidden="true">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="#FFD700"
+                  >
+                    <path
+                      d="M3 18h18v2H3v-2zm0-2l2-9 4.5 4L12 5l2.5 6L19 7l2 9H3z"
+                    />
+                  </svg>
+                </span>
                 <span>Crown<span class="hub-brand-accent">Dial</span></span>
               </div>
               <div class="hub-sub">Play-Money Watch Casino</div>
@@ -1702,7 +2395,7 @@
                   </svg>
                 </span>
                 <span class="game-tile-title">21</span>
-                <span class="game-tile-meta">Blackjack · 3:2</span>
+                <span class="game-tile-meta">Split · 3:2</span>
               </button>
 
               <button
@@ -1729,7 +2422,7 @@
                   </svg>
                 </span>
                 <span class="game-tile-title">Roulette</span>
-                <span class="game-tile-meta">Euro 0 · 35:1</span>
+                <span class="game-tile-meta">Euro 0–36</span>
               </button>
             </div>
 
@@ -1761,16 +2454,37 @@
               <span>BAR = 6×</span>
             </div>
 
-            <div class="slots-machine" id="slotsMachine">
-              <div class="slots-winline" id="slotsWinline" aria-hidden="true"></div>
-              <div class="reel-window">
-                <div class="reel-strip" id="reel0"></div>
+            <div class="slots-cabinet-wrap">
+              <div class="slots-machine" id="slotsMachine">
+                <div class="slots-marquee slots-marquee-top" aria-hidden="true">
+                  <span class="marquee-pip"></span><span class="marquee-pip"></span
+                  ><span class="marquee-pip"></span><span class="marquee-pip"></span
+                  ><span class="marquee-pip"></span><span class="marquee-pip"></span
+                  ><span class="marquee-pip"></span><span class="marquee-pip"></span
+                  ><span class="marquee-pip"></span><span class="marquee-pip"></span>
+                </div>
+                <div class="slots-winline" id="slotsWinline" aria-hidden="true"></div>
+                <div class="reel-window">
+                  <div class="reel-strip" id="reel0"></div>
+                </div>
+                <div class="reel-window">
+                  <div class="reel-strip" id="reel1"></div>
+                </div>
+                <div class="reel-window">
+                  <div class="reel-strip" id="reel2"></div>
+                </div>
+                <div class="slots-marquee slots-marquee-bot" aria-hidden="true">
+                  <span class="marquee-pip"></span><span class="marquee-pip"></span
+                  ><span class="marquee-pip"></span><span class="marquee-pip"></span
+                  ><span class="marquee-pip"></span><span class="marquee-pip"></span
+                  ><span class="marquee-pip"></span><span class="marquee-pip"></span
+                  ><span class="marquee-pip"></span><span class="marquee-pip"></span>
+                </div>
               </div>
-              <div class="reel-window">
-                <div class="reel-strip" id="reel1"></div>
-              </div>
-              <div class="reel-window">
-                <div class="reel-strip" id="reel2"></div>
+              <div class="slots-lever" aria-hidden="true">
+                <div class="slots-lever-arm">
+                  <div class="slots-lever-knob"></div>
+                </div>
               </div>
             </div>
 
@@ -1808,58 +2522,60 @@
           <!-- ================================================================
                SCREEN 3: QUICK BLACKJACK (1v1 + Split)
                ================================================================ -->
-          <section class="view" id="viewBlackjack" aria-label="Quick Blackjack">
-            <div class="bj-zone">
-              <div class="bj-hand-header">
-                <span>DEALER</span>
-                <span class="bj-score tabular" id="bjDealerScore">0</span>
-              </div>
-              <div class="bj-cards-row" id="bjDealerCards" aria-label="Dealer cards"></div>
-            </div>
-
-            <div class="bj-mid-bar">
-              <div class="bj-pot-badge tabular" id="bjPotBadge">
-                BET <span id="bjPotValue">0</span>
-              </div>
-              <div class="bj-outcome tabular" id="bjOutcome" aria-live="polite">
-                Tap chips to bet
-              </div>
-            </div>
-
-            <div class="bj-zone" id="bjPlayerSingleWrap">
-              <div class="bj-cards-row" id="bjPlayerCards" aria-label="Player cards"></div>
-              <div class="bj-hand-header">
-                <span>YOU</span>
-                <span class="bj-score tabular" id="bjPlayerScore">0</span>
-              </div>
-            </div>
-
-            <div class="bj-zone is-hidden-el" id="bjSplitWrap" aria-label="Split player hands">
-              <div class="bj-split-grid">
-                <div class="bj-split-slot" id="bjSplitSlot0">
-                  <div class="bj-split-meta tabular">
-                    <span class="bj-split-label">
-                      <span class="bj-active-dot" aria-hidden="true"></span>
-                      <span>H1</span>
-                    </span>
-                    <span class="bj-split-bet" id="bjSplitBet0">0</span>
-                    <span class="bj-score" id="bjSplitScore0">0</span>
-                  </div>
-                  <div class="bj-cards-row" id="bjSplitCards0" aria-label="Split hand 1 cards"></div>
-                  <div class="bj-split-result tabular" id="bjSplitResult0"></div>
+          <section class="view view-blackjack" id="viewBlackjack" aria-label="Quick Blackjack">
+            <div class="bj-felt-arena">
+              <div class="bj-zone">
+                <div class="bj-hand-header">
+                  <span>DEALER</span>
+                  <span class="bj-score tabular" id="bjDealerScore">0</span>
                 </div>
+                <div class="bj-cards-row" id="bjDealerCards" aria-label="Dealer cards"></div>
+              </div>
 
-                <div class="bj-split-slot" id="bjSplitSlot1">
-                  <div class="bj-split-meta tabular">
-                    <span class="bj-split-label">
-                      <span class="bj-active-dot" aria-hidden="true"></span>
-                      <span>H2</span>
-                    </span>
-                    <span class="bj-split-bet" id="bjSplitBet1">0</span>
-                    <span class="bj-score" id="bjSplitScore1">0</span>
+              <div class="bj-mid-bar">
+                <div class="bj-pot-badge tabular" id="bjPotBadge">
+                  BET <span id="bjPotValue">0</span>
+                </div>
+                <div class="bj-outcome tabular" id="bjOutcome" aria-live="polite">
+                  Tap chips to bet
+                </div>
+              </div>
+
+              <div class="bj-zone" id="bjPlayerSingleWrap">
+                <div class="bj-cards-row" id="bjPlayerCards" aria-label="Player cards"></div>
+                <div class="bj-hand-header">
+                  <span>YOU</span>
+                  <span class="bj-score tabular" id="bjPlayerScore">0</span>
+                </div>
+              </div>
+
+              <div class="bj-zone is-hidden-el" id="bjSplitWrap" aria-label="Split player hands">
+                <div class="bj-split-grid">
+                  <div class="bj-split-slot" id="bjSplitSlot0">
+                    <div class="bj-split-meta tabular">
+                      <span class="bj-split-label">
+                        <span class="bj-active-dot" aria-hidden="true"></span>
+                        <span>H1</span>
+                      </span>
+                      <span class="bj-split-bet" id="bjSplitBet0">0</span>
+                      <span class="bj-score" id="bjSplitScore0">0</span>
+                    </div>
+                    <div class="bj-cards-row" id="bjSplitCards0" aria-label="Split hand 1 cards"></div>
+                    <div class="bj-split-result tabular" id="bjSplitResult0"></div>
                   </div>
-                  <div class="bj-cards-row" id="bjSplitCards1" aria-label="Split hand 2 cards"></div>
-                  <div class="bj-split-result tabular" id="bjSplitResult1"></div>
+
+                  <div class="bj-split-slot" id="bjSplitSlot1">
+                    <div class="bj-split-meta tabular">
+                      <span class="bj-split-label">
+                        <span class="bj-active-dot" aria-hidden="true"></span>
+                        <span>H2</span>
+                      </span>
+                      <span class="bj-split-bet" id="bjSplitBet1">0</span>
+                      <span class="bj-score" id="bjSplitScore1">0</span>
+                    </div>
+                    <div class="bj-cards-row" id="bjSplitCards1" aria-label="Split hand 2 cards"></div>
+                    <div class="bj-split-result tabular" id="bjSplitResult1"></div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1921,17 +2637,19 @@
                SCREEN 4: POCKET ROULETTE
                ================================================================ -->
           <section class="view" id="viewRoulette" aria-label="Pocket Roulette">
-            <div class="roulette-top">
-              <canvas
-                class="roulette-canvas"
-                id="rouletteCanvas"
-                width="260"
-                height="260"
-                data-testid="roulette-wheel"
-              ></canvas>
-              <div class="roulette-result-readout" id="rouletteReadout" aria-live="polite">
-                <span class="roulette-num tabular" id="rouletteNum">--</span>
-                <span class="roulette-col" id="rouletteCol">EURO</span>
+            <div class="roulette-top" id="rouletteTopSlot">
+              <div class="roulette-wheel-wrap" id="rouletteWheelWrap">
+                <canvas
+                  class="roulette-canvas"
+                  id="rouletteCanvas"
+                  width="260"
+                  height="260"
+                  data-testid="roulette-wheel"
+                ></canvas>
+                <div class="roulette-result-readout" id="rouletteReadout" aria-live="polite">
+                  <span class="roulette-num tabular" id="rouletteNum">--</span>
+                  <span class="roulette-col" id="rouletteCol">EURO</span>
+                </div>
               </div>
             </div>
 
@@ -2464,7 +3182,11 @@
         SoundFX.muted = readStorage(STORAGE_MUTE_KEY, "0") === "1";
 
         let activeScreen = "hub";
+        let displayedBalance = balance;
+        let walletAnimRaf = 0;
 
+        const elWatchShell = document.getElementById("watchShell") || document.querySelector(".watch-shell");
+        const elWalletDisplay = document.getElementById("walletDisplay");
         const elWalletAmount = document.getElementById("walletAmount");
         const elWalletDelta = document.getElementById("walletDelta");
         const elBtnHome = document.getElementById("btnHome");
@@ -2509,6 +3231,39 @@
           elWalletDelta.classList.add(amount > 0 ? "show-win" : "show-loss");
         }
 
+        function animateWalletDisplay(fromVal, toVal) {
+          if (walletAnimRaf && typeof cancelAnimationFrame === "function") {
+            cancelAnimationFrame(walletAnimRaf);
+            walletAnimRaf = 0;
+          }
+          if (toVal <= fromVal || typeof requestAnimationFrame !== "function") {
+            displayedBalance = toVal;
+            elWalletAmount.textContent = formatNum(toVal);
+            return;
+          }
+          if (elWalletDisplay) {
+            elWalletDisplay.classList.add("is-bump");
+            setTimeout(() => elWalletDisplay.classList.remove("is-bump"), 360);
+          }
+          const start = performance.now();
+          const duration = 380;
+          function tick(now) {
+            const t = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - t, 3);
+            const cur = Math.round(fromVal + (toVal - fromVal) * eased);
+            displayedBalance = cur;
+            elWalletAmount.textContent = formatNum(cur);
+            if (t < 1) {
+              walletAnimRaf = requestAnimationFrame(tick);
+            } else {
+              displayedBalance = toVal;
+              elWalletAmount.textContent = formatNum(toVal);
+              walletAnimRaf = 0;
+            }
+          }
+          walletAnimRaf = requestAnimationFrame(tick);
+        }
+
         function getBjActiveTableBet() {
           if (bjState.phase === "betting") return bjState.stagedBet;
           if (bjState.phase === "settled") return 0;
@@ -2530,11 +3285,18 @@
         }
 
         function setBalance(nextBalance, deltaHint) {
+          const prevDisplay = displayedBalance;
           balance = Math.max(0, Math.round(nextBalance));
           writeStorage(STORAGE_BALANCE_KEY, balance);
-          elWalletAmount.textContent = formatNum(balance);
-          if (typeof deltaHint === "number" && deltaHint !== 0) {
+          if (typeof deltaHint === "number" && deltaHint > 0) {
+            animateWalletDisplay(prevDisplay, balance);
             showDelta(deltaHint);
+          } else {
+            displayedBalance = balance;
+            elWalletAmount.textContent = formatNum(balance);
+            if (typeof deltaHint === "number" && deltaHint !== 0) {
+              showDelta(deltaHint);
+            }
           }
           syncRefillVisibility();
         }
@@ -2554,7 +3316,7 @@
         function triggerFreeRefill() {
           SoundFX.playWin();
           setBalance(balance + REFILL_AMOUNT, REFILL_AMOUNT);
-          spawnCoinBurst(14);
+          spawnCoinBurst(18);
         }
 
         refillButtons.forEach((btn) => {
@@ -2571,21 +3333,24 @@
           let html = "";
           for (let i = 0; i < 60; i++) {
             const angle = (i * 6 - 90) * (Math.PI / 180);
+            const isCardinal = i % 15 === 0;
             const isMajor = i % 5 === 0;
-            const rOuter = 229;
-            const rInner = isMajor ? 221 : 225;
+            const rOuter = 230;
+            const rInner = isCardinal ? 218 : isMajor ? 222 : 226;
             const x1 = (cx + rInner * Math.cos(angle)).toFixed(1);
             const y1 = (cy + rInner * Math.sin(angle)).toFixed(1);
             const x2 = (cx + rOuter * Math.cos(angle)).toFixed(1);
             const y2 = (cy + rOuter * Math.sin(angle)).toFixed(1);
-            const stroke = isMajor ? "rgba(255, 215, 0, 0.25)" : "rgba(255, 255, 255, 0.08)";
-            const width = isMajor ? "1.6" : "1";
-            html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${width}" />`;
+            const stroke = isCardinal
+              ? "rgba(255, 215, 0, 0.55)"
+              : isMajor
+              ? "rgba(255, 215, 0, 0.28)"
+              : "rgba(255, 255, 255, 0.08)";
+            const width = isCardinal ? "2.4" : isMajor ? "1.6" : "1";
+            html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" />`;
           }
           svg.innerHTML = html;
         })();
-
-        const elWatchShell = document.querySelector(".watch-shell");
 
         function triggerCameraReaction(dx, dy, rotDeg, durationMs) {
           if (!elWatchShell || typeof elWatchShell.animate !== "function") return;
@@ -2615,61 +3380,67 @@
         }
 
         function spawnCoinBurst(count) {
+          if (!elParticleLayer || typeof elParticleLayer.getBoundingClientRect !== "function") return;
           const rect = elParticleLayer.getBoundingClientRect();
           const cx = rect.width * 0.5;
           const cy = rect.height * 0.48;
-          for (let i = 0; i < count; i++) {
-            const coin = document.createElement("div");
-            coin.className = "coin-particle";
-            coin.style.left = cx + "px";
-            coin.style.top = cy + "px";
-            elParticleLayer.appendChild(coin);
+          const safeCount = Math.min(24, count || 12);
+          for (let i = 0; i < safeCount; i++) {
+            const isSparkle = i % 3 === 1;
+            const particle = document.createElement("div");
+            particle.className = isSparkle ? "sparkle-particle" : "coin-particle";
+            particle.style.left = cx + "px";
+            particle.style.top = cy + "px";
+            elParticleLayer.appendChild(particle);
 
-            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-            const dist = 58 + Math.random() * 92;
+            const angle = (Math.PI * 2 * i) / safeCount + (Math.random() - 0.5) * 0.42;
+            const dist = (isSparkle ? 72 : 58) + Math.random() * 105;
             const dx = Math.cos(angle) * dist;
             const dy = Math.sin(angle) * dist - 28;
             const spinDeg = (i % 2 === 0 ? 1 : -1) * (360 + Math.random() * 240);
 
-            const anim = coin.animate(
-              [
+            if (typeof particle.animate === "function") {
+              const anim = particle.animate(
+                [
+                  {
+                    transform: "translate3d(-50%, -50%, 0) scale(0.3) rotate(0deg)",
+                    opacity: 0,
+                  },
+                  {
+                    transform: `translate3d(${dx * 0.32}px, ${
+                      dy * 0.42 - 14
+                    }px, 0) scale(1.24) rotate(${spinDeg * 0.35}deg)`,
+                    opacity: 1,
+                    offset: 0.28,
+                  },
+                  {
+                    transform: `translate3d(${dx * 0.75}px, ${
+                      dy * 0.75
+                    }px, 0) scale(1.0) rotate(${spinDeg * 0.75}deg)`,
+                    opacity: 1,
+                    offset: 0.65,
+                  },
+                  {
+                    transform: `translate3d(${dx}px, ${
+                      dy + 46
+                    }px, 0) scale(0.32) rotate(${spinDeg}deg)`,
+                    opacity: 0,
+                  },
+                ],
                 {
-                  transform: "translate3d(-50%, -50%, 0) scale(0.3) rotateY(0deg)",
-                  opacity: 0,
-                },
-                {
-                  transform: `translate3d(${dx * 0.32}px, ${
-                    dy * 0.42 - 14
-                  }px, 0) scale(1.22) rotateY(${spinDeg * 0.35}deg)`,
-                  opacity: 1,
-                  offset: 0.28,
-                },
-                {
-                  transform: `translate3d(${dx * 0.75}px, ${
-                    dy * 0.75
-                  }px, 0) scale(1.0) rotateY(${spinDeg * 0.75}deg)`,
-                  opacity: 1,
-                  offset: 0.65,
-                },
-                {
-                  transform: `translate3d(${dx}px, ${
-                    dy + 46
-                  }px, 0) scale(0.35) rotateY(${spinDeg}deg)`,
-                  opacity: 0,
-                },
-              ],
-              {
-                duration: 1180 + Math.random() * 340,
-                easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-              }
-            );
-            anim.onfinish = () => coin.remove();
+                  duration: 1120 + Math.random() * 340,
+                  easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+                }
+              );
+              anim.onfinish = () => particle.remove();
+            } else {
+              particle.remove();
+            }
           }
         }
 
         function flyChipToTarget(sourceBtn, targetEl, chipValue) {
           if (!sourceBtn || !targetEl) return;
-          // Brief anticipation dip on source chip button
           if (typeof sourceBtn.animate === "function") {
             sourceBtn.animate(
               [
@@ -2715,7 +3486,7 @@
                 opacity: 0,
               },
             ],
-            { duration: 460, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+            { duration: 440, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
           );
           anim.onfinish = () => {
             clone.remove();
@@ -2733,6 +3504,7 @@
            ===================================================================== */
         function navigateTo(screen) {
           if (slotsState.spinning || rlState.spinning) return;
+          if (rlState.fullscreenOpen) exitRouletteFullscreen(true);
           activeScreen = screen;
           if (screen !== "roulette" && rlState.tableOpen) {
             closeRouletteTableModal();
@@ -2749,6 +3521,7 @@
           } else if (screen === "blackjack") {
             syncBjControls();
           } else if (screen === "roulette") {
+            syncRouletteCanvasSize();
             drawRouletteWheel();
             syncRlControls();
           }
@@ -2894,7 +3667,8 @@
 
           slotsState.spinning = true;
           elSlotsWinline.classList.remove("is-win");
-          elSlotsMachine.classList.remove("is-suspense");
+          elSlotsMachine.classList.remove("is-suspense", "is-jackpot");
+          elSlotsMachine.classList.add("is-spinning");
           elSlotsStatus.classList.remove("is-win");
           document.querySelectorAll(".reel-cell.is-win-sym").forEach((c) => c.classList.remove("is-win-sym"));
           elSlotsStatus.textContent = "Pulling lever...";
@@ -3023,7 +3797,7 @@
               return;
             }
 
-            elSlotsMachine.classList.remove("is-suspense");
+            elSlotsMachine.classList.remove("is-suspense", "is-spinning");
             const landedSymbols = targets.map((idx) => REEL_WEIGHTS[idx]);
             const outcome = evaluateSlots(landedSymbols, bet);
 
@@ -3031,6 +3805,7 @@
             setTimeout(() => {
               slotsState.spinning = false;
               if (outcome.win > 0) {
+                elSlotsMachine.classList.add("is-jackpot");
                 elSlotsWinline.classList.add("is-win");
                 elSlotsStatus.classList.add("is-win");
                 elSlotsStatus.textContent = `WIN +${formatNum(outcome.win)} (${outcome.multiplier}×)`;
@@ -3042,7 +3817,7 @@
                 setBalance(balance + outcome.win, outcome.win);
                 SoundFX.playWin();
                 triggerCameraReaction(2.5, -2.5, 0.45, 340);
-                spawnCoinBurst(18);
+                spawnCoinBurst(20);
               } else {
                 elSlotsStatus.textContent = "Try again";
                 SoundFX.playLoss();
@@ -3128,6 +3903,7 @@
           inner.className = "card-inner" + (faceDown ? " is-flipped" : "");
           inner.innerHTML = `
             <div class="card-face card-front ${card.isRed ? "is-red" : ""}">
+              <span class="card-corner">${card.rank}${card.suit}</span>
               <span class="card-rank">${card.rank}</span>
               <span class="card-suit">${card.suit}</span>
             </div>
@@ -3179,12 +3955,21 @@
           }
         }
 
+        function applyScoreBadgeState(el, cards, evalObj) {
+          if (!el) return;
+          el.classList.remove("is-bust", "is-21");
+          if (!cards || !cards.length) return;
+          if (evalObj.isBust) el.classList.add("is-bust");
+          else if (evalObj.total === 21) el.classList.add("is-21");
+        }
+
         function updateBjScoresUI() {
           if (!bjState.isSplit) {
             const hand0 = bjState.hands[0];
             const cards0 = hand0 ? hand0.cards : [];
             const pEval = evaluateBlackjackHand(cards0);
             elBjPlayerScore.textContent = cards0.length ? String(pEval.total) : "0";
+            applyScoreBadgeState(elBjPlayerScore, cards0, pEval);
           } else {
             for (let i = 0; i < 2; i++) {
               const h = bjState.hands[i];
@@ -3192,6 +3977,7 @@
               const ev = evaluateBlackjackHand(cards);
               if (elBjSplitScores[i]) {
                 elBjSplitScores[i].textContent = cards.length ? String(ev.total) : "0";
+                applyScoreBadgeState(elBjSplitScores[i], cards, ev);
               }
               if (elBjSplitBets[i]) {
                 elBjSplitBets[i].textContent = h ? formatNum(h.bet) : "0";
@@ -3201,12 +3987,15 @@
 
           if (!bjState.dealer.length) {
             elBjDealerScore.textContent = "0";
+            applyScoreBadgeState(elBjDealerScore, [], { isBust: false, total: 0 });
           } else if (!bjState.holeRevealed && bjState.dealer.length >= 2) {
             const visibleEval = evaluateBlackjackHand([bjState.dealer[0]]);
             elBjDealerScore.textContent = String(visibleEval.total);
+            applyScoreBadgeState(elBjDealerScore, [bjState.dealer[0]], visibleEval);
           } else {
             const dEval = evaluateBlackjackHand(bjState.dealer);
             elBjDealerScore.textContent = String(dEval.total);
+            applyScoreBadgeState(elBjDealerScore, bjState.dealer, dEval);
           }
         }
 
@@ -3698,7 +4487,7 @@
         });
 
         /* =====================================================================
-           8. GAME 3: POCKET ROULETTE (Canvas European Wheel + 0–36 Table)
+           8. GAME 3: POCKET ROULETTE (Full-Screen Wheel + Optimized Renderer + 0–36 Table)
            ===================================================================== */
         const rlState = {
           selectedChip: 25,
@@ -3706,12 +4495,41 @@
           totalBet: 0,
           spinning: false,
           tableOpen: false,
+          fullscreenOpen: false,
           wheelAngle: 0,
           ballAngle: -Math.PI / 2,
           ballRadiusRatio: 0.84,
           showBall: false,
+          winIndex: -1,
+          highlightWinner: false,
         };
 
+        const rlCanvasMetrics = { cssW: 170, cssH: 170, dpr: 1 };
+        const rlGradCache = {
+          outerR: 0,
+          cx: 0,
+          cy: 0,
+          bowlGrad: null,
+          dishGrad: null,
+          bowlSprite: null,
+          rotorSprite: null,
+          spriteW: 0,
+          spriteH: 0,
+          spriteDpr: 0,
+        };
+        const RL_TRAIL_LEN = 8;
+        const rlBallTrail = [];
+        for (let i = 0; i < RL_TRAIL_LEN; i++) {
+          rlBallTrail.push({ angle: 0, radiusRatio: 0.89, active: false });
+        }
+        let rlTrailHead = 0;
+        let rlCollapseTimer = 0;
+
+        const elRlTopSlot = document.getElementById("rouletteTopSlot");
+        const elRlWheelWrap = document.getElementById("rouletteWheelWrap");
+        const elRlFullscreenLayer = document.getElementById("rlFullscreenLayer");
+        const elRlFsBetPill = document.getElementById("rlFsBetPill");
+        const elRlFsBanner = document.getElementById("rlFsBanner");
         const elRlCanvas = document.getElementById("rouletteCanvas");
         const rlCtx = elRlCanvas.getContext("2d");
         const elRlNum = document.getElementById("rouletteNum");
@@ -3730,6 +4548,122 @@
         const elRlModalStats = document.getElementById("rlModalStats");
         const elRlModalSummary = document.getElementById("rlModalSummary");
 
+        function resetBallTrail() {
+          for (let i = 0; i < RL_TRAIL_LEN; i++) {
+            rlBallTrail[i].active = false;
+          }
+          rlTrailHead = 0;
+        }
+
+        function pushBallTrail(angle, radiusRatio) {
+          rlBallTrail[rlTrailHead].angle = angle;
+          rlBallTrail[rlTrailHead].radiusRatio = radiusRatio;
+          rlBallTrail[rlTrailHead].active = true;
+          rlTrailHead = (rlTrailHead + 1) % RL_TRAIL_LEN;
+        }
+
+        function syncRouletteCanvasSize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const cssW = elRlCanvas.clientWidth || 170;
+          const cssH = elRlCanvas.clientHeight || 170;
+          rlCanvasMetrics.cssW = cssW;
+          rlCanvasMetrics.cssH = cssH;
+          rlCanvasMetrics.dpr = dpr;
+          const targetW = Math.round(cssW * dpr);
+          const targetH = Math.round(cssH * dpr);
+          if (elRlCanvas.width !== targetW || elRlCanvas.height !== targetH) {
+            elRlCanvas.width = targetW;
+            elRlCanvas.height = targetH;
+          }
+          rlGradCache.outerR = 0;
+          rlGradCache.spriteW = 0;
+        }
+
+        function enterRouletteFullscreen(totalBet, zoneCount) {
+          if (!elRlFullscreenLayer || !elRlWheelWrap) return;
+          if (rlCollapseTimer && typeof clearTimeout === "function") {
+            clearTimeout(rlCollapseTimer);
+            rlCollapseTimer = 0;
+          }
+          rlState.fullscreenOpen = true;
+          if (elRlFsBetPill) {
+            elRlFsBetPill.textContent =
+              "BET " + formatNum(totalBet) + " · " + zoneCount + (zoneCount === 1 ? " ZONE" : " ZONES");
+          }
+          if (elRlFsBanner) {
+            elRlFsBanner.className = "rl-fs-bottom-banner tabular";
+            elRlFsBanner.textContent = "SPINNING...";
+          }
+          if (typeof elRlFullscreenLayer.insertBefore === "function" && elRlFsBanner) {
+            elRlFullscreenLayer.insertBefore(elRlWheelWrap, elRlFsBanner);
+          } else if (typeof elRlFullscreenLayer.appendChild === "function") {
+            elRlFullscreenLayer.appendChild(elRlWheelWrap);
+          }
+          elRlFullscreenLayer.classList.add("is-open");
+          elRlFullscreenLayer.setAttribute("aria-hidden", "false");
+          if (elWatchShell) elWatchShell.classList.add("is-roulette-expanded");
+
+          syncRouletteCanvasSize();
+          drawRouletteWheel();
+
+          if (typeof elRlWheelWrap.animate === "function") {
+            elRlWheelWrap.animate(
+              [
+                { transform: "scale(0.36)" },
+                { transform: "scale(1.03)", offset: 0.72 },
+                { transform: "scale(1)" },
+              ],
+              { duration: 360, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+            );
+          }
+        }
+
+        function exitRouletteFullscreen(immediate) {
+          if (!elRlFullscreenLayer || !elRlWheelWrap || !elRlTopSlot) return;
+          if (rlCollapseTimer && typeof clearTimeout === "function") {
+            clearTimeout(rlCollapseTimer);
+            rlCollapseTimer = 0;
+          }
+          if (!rlState.fullscreenOpen) return;
+
+          const finishDock = () => {
+            rlState.fullscreenOpen = false;
+            elRlFullscreenLayer.classList.remove("is-open");
+            elRlFullscreenLayer.setAttribute("aria-hidden", "true");
+            if (elWatchShell) elWatchShell.classList.remove("is-roulette-expanded");
+            if (typeof elRlTopSlot.appendChild === "function") {
+              elRlTopSlot.appendChild(elRlWheelWrap);
+            }
+            syncRouletteCanvasSize();
+            drawRouletteWheel();
+          };
+
+          if (immediate || typeof elRlWheelWrap.animate !== "function") {
+            finishDock();
+            return;
+          }
+
+          elRlFullscreenLayer.classList.remove("is-open");
+          if (elWatchShell) elWatchShell.classList.remove("is-roulette-expanded");
+          const anim = elRlWheelWrap.animate(
+            [
+              { transform: "scale(1)", opacity: 1 },
+              { transform: "scale(0.42)", opacity: 0 },
+            ],
+            { duration: 240, easing: "cubic-bezier(0.4, 0, 1, 1)" }
+          );
+          anim.onfinish = finishDock;
+        }
+
+        if (elRlFullscreenLayer) {
+          elRlFullscreenLayer.addEventListener("click", () => {
+            if (!rlState.spinning && rlState.fullscreenOpen) {
+              SoundFX.playTick(1.05);
+              exitRouletteFullscreen(false);
+            }
+          });
+        }
+
         function buildExpandedRouletteTable() {
           if (!elRlNumberGrid) return;
           const rows = getEuropeanRouletteGridRows();
@@ -3746,48 +4680,58 @@
           elRlNumberGrid.innerHTML = html;
         }
 
-        function drawRouletteWheel() {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const cssW = elRlCanvas.clientWidth || 170;
-          const cssH = elRlCanvas.clientHeight || 170;
-          if (elRlCanvas.width !== Math.round(cssW * dpr)) {
-            elRlCanvas.width = Math.round(cssW * dpr);
-            elRlCanvas.height = Math.round(cssH * dpr);
-          }
+        function paintRouletteBowl(ctx, cx, cy, outerR) {
+          const bowlGrad = ctx.createRadialGradient(cx, cy, outerR * 0.72, cx, cy, outerR);
+          bowlGrad.addColorStop(0, "#1c120d");
+          bowlGrad.addColorStop(0.6, "#2c1a12");
+          bowlGrad.addColorStop(1, "#0d0f14");
 
-          const ctx = rlCtx;
-          ctx.save();
-          ctx.scale(dpr, dpr);
-          ctx.clearRect(0, 0, cssW, cssH);
-
-          const cx = cssW / 2;
-          const cy = cssH / 2;
-          const outerR = Math.min(cx, cy) - 3;
-          const pocketOuterR = outerR * 0.84;
-          const pocketInnerR = outerR * 0.56;
-          const slice = (Math.PI * 2) / 37;
-
-          // Outer wooden/metallic track
           ctx.beginPath();
           ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
-          ctx.fillStyle = "#161b24";
+          ctx.fillStyle = bowlGrad;
           ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = "rgba(255, 215, 0, 0.55)";
+          ctx.lineWidth = Math.max(1.8, outerR * 0.025);
+          ctx.strokeStyle = "rgba(255, 215, 0, 0.7)";
           ctx.stroke();
 
-          // Ball track groove
           ctx.beginPath();
-          ctx.arc(cx, cy, outerR * 0.91, 0, Math.PI * 2);
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+          ctx.arc(cx, cy, outerR * 0.915, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
           ctx.lineWidth = 1;
           ctx.stroke();
 
-          // 37 European pockets
+          const defR = outerR * 0.88;
+          const defSize = Math.max(2.2, outerR * 0.024);
+          for (let d = 0; d < 8; d++) {
+            const da = (d * Math.PI) / 4;
+            const dx = cx + defR * Math.cos(da);
+            const dy = cy + defR * Math.sin(da);
+            ctx.save();
+            ctx.translate(dx, dy);
+            ctx.rotate(da);
+            ctx.beginPath();
+            ctx.moveTo(defSize * 0.7, 0);
+            ctx.lineTo(0, defSize * 1.15);
+            ctx.lineTo(-defSize * 0.7, 0);
+            ctx.lineTo(0, -defSize * 1.15);
+            ctx.closePath();
+            ctx.fillStyle = "rgba(255, 215, 0, 0.72)";
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        function paintRouletteRotor(ctx, cx, cy, outerR, pocketOuterR, pocketInnerR, slice) {
+          const fontPx = Math.max(6.5, Math.round(outerR * 0.102));
+          ctx.font = `800 ${fontPx}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const textR = (pocketOuterR + pocketInnerR) * 0.53;
+
           for (let i = 0; i < 37; i++) {
             const num = EURO_WHEEL_ORDER[i];
             const col = getRouletteColor(num);
-            const a0 = rlState.wheelAngle + i * slice - slice / 2;
+            const a0 = i * slice - slice / 2;
             const a1 = a0 + slice;
 
             ctx.beginPath();
@@ -3798,50 +4742,229 @@
             ctx.closePath();
 
             ctx.fillStyle =
-              col === "green" ? "#00C853" : col === "red" ? "#D5002B" : "#11151C";
+              col === "green" ? "#00B248" : col === "red" ? "#D5002B" : "#10141C";
             ctx.fill();
-            ctx.lineWidth = 0.8;
-            ctx.strokeStyle = "rgba(255, 215, 0, 0.4)";
+            ctx.lineWidth = Math.max(0.7, outerR * 0.008);
+            ctx.strokeStyle = "rgba(255, 215, 0, 0.45)";
             ctx.stroke();
 
-            // Pocket number radially oriented
             const midA = a0 + slice / 2;
-            const textR = (pocketOuterR + pocketInnerR) * 0.52;
             ctx.save();
             ctx.translate(cx + textR * Math.cos(midA), cy + textR * Math.sin(midA));
             ctx.rotate(midA + Math.PI / 2);
             ctx.fillStyle = "#F8FAFC";
-            ctx.font = `700 ${Math.max(7, Math.round(outerR * 0.11))}px sans-serif`;
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
             ctx.fillText(String(num), 0, 0);
             ctx.restore();
           }
 
-          // Orbiting ivory ball
+          const dishGrad = ctx.createRadialGradient(
+            cx - outerR * 0.1,
+            cy - outerR * 0.1,
+            outerR * 0.04,
+            cx,
+            cy,
+            pocketInnerR
+          );
+          dishGrad.addColorStop(0, "#273142");
+          dishGrad.addColorStop(0.65, "#11161f");
+          dishGrad.addColorStop(1, "#07090d");
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, pocketInnerR, 0, Math.PI * 2);
+          ctx.fillStyle = dishGrad;
+          ctx.fill();
+          ctx.lineWidth = Math.max(1.2, outerR * 0.016);
+          ctx.strokeStyle = "rgba(255, 215, 0, 0.65)";
+          ctx.stroke();
+
+          const spokeOuter = pocketInnerR * 0.88;
+          ctx.strokeStyle = "rgba(255, 215, 0, 0.52)";
+          ctx.lineWidth = Math.max(1.4, outerR * 0.02);
+          for (let s = 0; s < 4; s++) {
+            const sa = (s * Math.PI) / 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + spokeOuter * Math.cos(sa), cy + spokeOuter * Math.sin(sa));
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(
+              cx + spokeOuter * Math.cos(sa),
+              cy + spokeOuter * Math.sin(sa),
+              Math.max(1.8, outerR * 0.022),
+              0,
+              Math.PI * 2
+            );
+            ctx.fillStyle = "#FFD700";
+            ctx.fill();
+          }
+        }
+
+        function ensureRouletteSprites(cssW, cssH, dpr, cx, cy, outerR, pocketOuterR, pocketInnerR, slice) {
+          if (
+            rlGradCache.bowlSprite &&
+            rlGradCache.rotorSprite &&
+            rlGradCache.spriteW === cssW &&
+            rlGradCache.spriteH === cssH &&
+            rlGradCache.spriteDpr === dpr
+          ) {
+            return true;
+          }
+          const bowlCanvas = document.createElement("canvas");
+          const rotorCanvas = document.createElement("canvas");
+          if (
+            !bowlCanvas ||
+            !rotorCanvas ||
+            typeof bowlCanvas.getContext !== "function" ||
+            typeof rotorCanvas.getContext !== "function"
+          ) {
+            return false;
+          }
+          const pxW = Math.round(cssW * dpr);
+          const pxH = Math.round(cssH * dpr);
+          bowlCanvas.width = pxW;
+          bowlCanvas.height = pxH;
+          rotorCanvas.width = pxW;
+          rotorCanvas.height = pxH;
+
+          const bCtx = bowlCanvas.getContext("2d");
+          const rCtx = rotorCanvas.getContext("2d");
+          if (!bCtx || !rCtx) return false;
+
+          bCtx.save();
+          bCtx.scale(dpr, dpr);
+          paintRouletteBowl(bCtx, cx, cy, outerR);
+          bCtx.restore();
+
+          rCtx.save();
+          rCtx.scale(dpr, dpr);
+          paintRouletteRotor(rCtx, cx, cy, outerR, pocketOuterR, pocketInnerR, slice);
+          rCtx.restore();
+
+          rlGradCache.bowlSprite = bowlCanvas;
+          rlGradCache.rotorSprite = rotorCanvas;
+          rlGradCache.spriteW = cssW;
+          rlGradCache.spriteH = cssH;
+          rlGradCache.spriteDpr = dpr;
+          return true;
+        }
+
+        function drawRouletteWheel() {
+          const cssW = rlCanvasMetrics.cssW;
+          const cssH = rlCanvasMetrics.cssH;
+          const dpr = rlCanvasMetrics.dpr;
+          const ctx = rlCtx;
+
+          ctx.save();
+          ctx.scale(dpr, dpr);
+          ctx.clearRect(0, 0, cssW, cssH);
+
+          const cx = cssW * 0.5;
+          const cy = cssH * 0.5;
+          const outerR = Math.min(cx, cy) - 3;
+          const pocketOuterR = outerR * 0.84;
+          const pocketInnerR = outerR * 0.54;
+          const slice = (Math.PI * 2) / 37;
+
+          const canBlit =
+            typeof ctx.drawImage === "function" &&
+            typeof document.createElement === "function" &&
+            ensureRouletteSprites(cssW, cssH, dpr, cx, cy, outerR, pocketOuterR, pocketInnerR, slice);
+
+          if (canBlit) {
+            ctx.drawImage(rlGradCache.bowlSprite, 0, 0, cssW, cssH);
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rlState.wheelAngle);
+            ctx.drawImage(rlGradCache.rotorSprite, -cx, -cy, cssW, cssH);
+            ctx.restore();
+
+            if (rlState.highlightWinner && rlState.winIndex >= 0) {
+              const a0 = rlState.wheelAngle + rlState.winIndex * slice - slice / 2;
+              const a1 = a0 + slice;
+              const midA = a0 + slice / 2;
+              const textR = (pocketOuterR + pocketInnerR) * 0.53;
+              const winNum = EURO_WHEEL_ORDER[rlState.winIndex];
+              const fontPx = Math.max(6.5, Math.round(outerR * 0.102));
+
+              ctx.beginPath();
+              ctx.moveTo(cx + pocketInnerR * Math.cos(a0), cy + pocketInnerR * Math.sin(a0));
+              ctx.arc(cx, cy, pocketOuterR, a0, a1);
+              ctx.lineTo(cx + pocketInnerR * Math.cos(a1), cy + pocketInnerR * Math.sin(a1));
+              ctx.arc(cx, cy, pocketInnerR, a1, a0, true);
+              ctx.closePath();
+              ctx.fillStyle = "rgba(255, 215, 0, 0.34)";
+              ctx.fill();
+              ctx.lineWidth = Math.max(1.5, outerR * 0.015);
+              ctx.strokeStyle = "#FFD700";
+              ctx.stroke();
+
+              ctx.save();
+              ctx.translate(cx + textR * Math.cos(midA), cy + textR * Math.sin(midA));
+              ctx.rotate(midA + Math.PI / 2);
+              ctx.font = `800 ${fontPx}px sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillStyle = "#FFE57F";
+              ctx.fillText(String(winNum), 0, 0);
+              ctx.restore();
+            }
+          } else {
+            paintRouletteBowl(ctx, cx, cy, outerR);
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rlState.wheelAngle);
+            paintRouletteRotor(ctx, 0, 0, outerR, pocketOuterR, pocketInnerR, slice);
+            ctx.restore();
+          }
+
+          // Motion trail + orbiting ivory ball (lightweight radial halo instead of Gaussian shadowBlur)
           if (rlState.showBall) {
+            const ballSize = Math.max(3.6, outerR * 0.056);
+
+            if (rlState.spinning) {
+              for (let k = 0; k < RL_TRAIL_LEN; k++) {
+                const idx = (rlTrailHead + k) % RL_TRAIL_LEN;
+                const entry = rlBallTrail[idx];
+                if (!entry.active) continue;
+                const alpha = ((k + 1) / RL_TRAIL_LEN) * 0.34;
+                const tr = outerR * entry.radiusRatio;
+                const tx = cx + tr * Math.cos(entry.angle);
+                const ty = cy + tr * Math.sin(entry.angle);
+                ctx.beginPath();
+                ctx.arc(tx, ty, ballSize * (0.45 + ((k + 1) / RL_TRAIL_LEN) * 0.45), 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(248, 250, 252, ${alpha.toFixed(2)})`;
+                ctx.fill();
+              }
+            }
+
             const br = outerR * rlState.ballRadiusRatio;
             const bx = cx + br * Math.cos(rlState.ballAngle);
             const by = cy + br * Math.sin(rlState.ballAngle);
-            const ballSize = Math.max(3.6, outerR * 0.068);
+
+            const haloGrad = ctx.createRadialGradient(bx, by, ballSize * 0.5, bx, by, ballSize * 2.1);
+            haloGrad.addColorStop(0, "rgba(255, 255, 255, 0.45)");
+            haloGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+            ctx.beginPath();
+            ctx.arc(bx, by, ballSize * 2.1, 0, Math.PI * 2);
+            ctx.fillStyle = haloGrad;
+            ctx.fill();
 
             ctx.beginPath();
             ctx.arc(bx, by, ballSize, 0, Math.PI * 2);
             const grad = ctx.createRadialGradient(
-              bx - ballSize * 0.3,
-              by - ballSize * 0.3,
+              bx - ballSize * 0.32,
+              by - ballSize * 0.32,
               1,
               bx,
               by,
               ballSize
             );
             grad.addColorStop(0, "#FFFFFF");
-            grad.addColorStop(1, "#CBD5E1");
+            grad.addColorStop(0.7, "#E2E8F0");
+            grad.addColorStop(1, "#94A3B8");
             ctx.fillStyle = grad;
-            ctx.shadowColor = "rgba(255,255,255,0.65)";
-            ctx.shadowBlur = 5;
             ctx.fill();
-            ctx.shadowBlur = 0;
           }
 
           ctx.restore();
@@ -4020,14 +5143,23 @@
         elBtnRlSpin.addEventListener("click", () => {
           if (rlState.spinning || rlState.totalBet === 0) return;
           if (rlState.tableOpen) closeRouletteTableModal();
+          const zoneCount = Object.keys(rlState.bets).filter((k) => rlState.bets[k] > 0).length;
+          const spinBet = rlState.totalBet;
+
           rlState.spinning = true;
           rlState.showBall = true;
-          elRlNum.textContent = "..";
+          rlState.highlightWinner = false;
+          rlState.winIndex = -1;
+          resetBallTrail();
+          elRlNum.textContent = "✦";
           elRlNum.style.color = "#FFD700";
           elRlCol.textContent = "SPIN";
           document.getElementById("rouletteReadout").classList.remove("is-pop");
           document.querySelectorAll("[data-zone]").forEach((b) => b.classList.remove("is-winner"));
           syncRlControls();
+
+          // Expand roulette wheel smoothly to occupy the full dial / viewport
+          enterRouletteFullscreen(spinBet, zoneCount);
 
           const winIdx = Math.floor(Math.random() * 37);
           const winNum = EURO_WHEEL_ORDER[winIdx];
@@ -4062,7 +5194,7 @@
               const wEase = wt * wt * (3 - 2 * wt);
               rlState.wheelAngle = startWheel + (windupWheelAngle - startWheel) * wEase;
               rlState.ballAngle = ballStart + (windupBallAngle - ballStart) * wEase;
-              rlState.ballRadiusRatio = 0.89;
+              rlState.ballRadiusRatio = 0.885;
               drawRouletteWheel();
               requestAnimationFrame(animateWheel);
               return;
@@ -4088,13 +5220,14 @@
                 const dropP = (p - 0.56) / 0.44;
                 const dropEase = 1 - Math.pow(1 - dropP, 2.2);
                 const bounce = Math.abs(Math.sin(dropP * Math.PI * 3.2)) * (1 - dropP) * 0.055;
-                rlState.ballRadiusRatio = 0.89 - 0.20 * dropEase + bounce;
+                rlState.ballRadiusRatio = 0.885 - 0.205 * dropEase + bounce;
                 fretJitter = Math.sin(dropP * Math.PI * 6) * (1 - dropP) * 0.045;
               } else {
-                rlState.ballRadiusRatio = 0.89;
+                rlState.ballRadiusRatio = 0.885;
               }
 
               rlState.ballAngle = windupBallAngle + (targetBall - windupBallAngle) * easeBall + fretJitter;
+              pushBallTrail(rlState.ballAngle, rlState.ballRadiusRatio);
 
               const tickInterval = p < 0.55 ? 105 : p < 0.82 ? 175 : 250;
               if (now - lastBallTick > tickInterval && p < 0.96) {
@@ -4109,7 +5242,10 @@
                 snapTime = now;
                 rlState.wheelAngle = endWheel % (Math.PI * 2);
                 rlState.ballAngle = rlState.wheelAngle + winIdx * slice;
-                rlState.ballRadiusRatio = 0.69;
+                rlState.ballRadiusRatio = 0.68;
+                rlState.winIndex = winIdx;
+                rlState.highlightWinner = true;
+                resetBallTrail();
                 drawRouletteWheel();
                 SoundFX.playTick(1.45);
                 triggerCameraReaction(0, 2.8, 0.45, 250);
@@ -4137,6 +5273,18 @@
             elRlCol.textContent = evalRes.color.toUpperCase();
             readoutEl.classList.add("is-pop");
 
+            if (elRlFsBanner) {
+              if (evalRes.totalReturn > 0) {
+                elRlFsBanner.className = "rl-fs-bottom-banner tabular is-win";
+                elRlFsBanner.textContent =
+                  "#" + winNum + " " + evalRes.color.toUpperCase() + " · WIN +" + formatNum(evalRes.totalReturn);
+              } else {
+                elRlFsBanner.className = "rl-fs-bottom-banner tabular is-loss";
+                elRlFsBanner.textContent =
+                  "#" + winNum + " " + evalRes.color.toUpperCase() + " · TAP TO CONTINUE";
+              }
+            }
+
             evalRes.winningZones.forEach((z) => {
               document.querySelectorAll(`[data-zone="${z}"]`).forEach((zoneBtn) => {
                 zoneBtn.classList.add("is-winner");
@@ -4151,12 +5299,17 @@
             if (evalRes.totalReturn > 0) {
               setBalance(balance + evalRes.totalReturn, evalRes.totalReturn);
               SoundFX.playWin();
-              spawnCoinBurst(16);
+              spawnCoinBurst(22);
             } else {
               SoundFX.playLoss();
               syncRefillVisibility();
             }
             syncRlControls();
+
+            // Hold settled full-screen wheel briefly, then smoothly return to betting pad
+            rlCollapseTimer = setTimeout(() => {
+              exitRouletteFullscreen(false);
+            }, 1550);
           }
 
           requestAnimationFrame(animateWheel);
@@ -4168,11 +5321,15 @@
         setBalance(balance);
         updateMuteUI();
         layoutSlotReels();
+        syncRouletteCanvasSize();
         drawRouletteWheel();
 
         window.addEventListener("resize", () => {
           if (activeScreen === "slots") layoutSlotReels();
-          if (activeScreen === "roulette") drawRouletteWheel();
+          if (activeScreen === "roulette") {
+            syncRouletteCanvasSize();
+            drawRouletteWheel();
+          }
         });
 
         // Support ?autostart=1 or ?game=slots|blackjack|roulette for direct launch
