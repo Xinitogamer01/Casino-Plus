@@ -1,0 +1,46 @@
+{
+  "name": "CrownDial Pocket Casino",
+  "slug": "crowndial-pocket-casino",
+  "author": "Silent",
+  "short_description": "Casino virtual de fichas ficticias para smartwatch circular con Slots, Blackjack (Split) y Ruleta europea 0-36.",
+  "what_it_does": "Suite ligera de casino con fichas virtuales guardadas en localStorage (saldo inicial de 1.000 y recarga gratuita al bajar de 10), diseñada en un dial circular AMOLED optimizado para Xiaomi Watch 2 y escritorio. Incluye Tragaperras de 3 rodillos, Blackjack 1v1 con opción de dividir parejas (Split y Split Aces) y Ruleta europea completa del 0 al 36 con mesa ampliable y audio procedural Web Audio API.",
+  "tool": "AI Studio",
+  "stack": [
+    "HTML nativo",
+    "CSS",
+    "JavaScript"
+  ],
+  "type": "juego",
+  "tags": [
+    "juego",
+    "casino",
+    "smartwatch",
+    "html",
+    "canvas"
+  ],
+  "fork_of": "",
+  "needs_feedback": false,
+  "feedback_note": "",
+  "links": {
+    "demo": "",
+    "download": "",
+    "extra": ""
+  },
+  "screenshots": [
+    "capturas/cover.png",
+    "capturas/captura-2.png",
+    "capturas/captura-3.png"
+  ],
+  "cover": "capturas/cover.png",
+  "status_override": null,
+  "license": "Uso libre entre amigos (IA-Broderks)",
+  "created_at": "2026-11-26T18:36:00Z",
+  "updated_at": "2026-11-26T18:36:00Z",
+  "changelog": [
+    {
+      "date": "2026-11-26 18:36",
+      "author": "Silent",
+      "summary": "Versión inicial: interfaz circular AMOLED, Tragaperras 3 rodillos, Blackjack con Split y Ruleta europea 0-36 con mesa ampliable."
+    }
+  ]
+}
